@@ -1,0 +1,12 @@
+services:
+  backend:
+    environment:
+      NODE_ENV: production
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    security_opt:
+      - no-new-privileges:true

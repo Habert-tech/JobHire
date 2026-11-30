@@ -1,0 +1,144 @@
+.candidate-ai-panel {
+  margin-top: 20px;
+  padding: 22px;
+  border: 1px solid #dfece5;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.candidate-ai-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.candidate-ai-heading h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1.15rem;
+}
+
+.candidate-ai-heading p:last-child,
+.candidate-ai-resume > p {
+  color: var(--text);
+  font-size: .83rem;
+  line-height: 1.5;
+}
+
+.candidate-ai-heading button,
+.candidate-ai-job button,
+.candidate-ai-resume button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.candidate-ai-heading button:disabled,
+.candidate-ai-job button:disabled,
+.candidate-ai-resume button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.candidate-ai-jobs {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.candidate-ai-job {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.candidate-ai-job a {
+  color: var(--text-h);
+  font-weight: 700;
+}
+
+.candidate-ai-job p,
+.candidate-ai-job small {
+  display: block;
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: .8rem;
+}
+
+.candidate-ai-resume {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.candidate-ai-resume label,
+.candidate-ai-analysis strong {
+  color: var(--text-h);
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+.candidate-ai-resume textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-h);
+  font: inherit;
+  resize: vertical;
+}
+
+.candidate-ai-resume > p {
+  margin: 0;
+}
+
+.candidate-ai-analysis {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 9px;
+  background: #f5faf7;
+  color: var(--text);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.candidate-ai-analysis h3 {
+  margin: 0 0 8px;
+  color: var(--text-h);
+}
+
+.candidate-ai-analysis ul {
+  margin: 5px 0 10px;
+}
+
+.candidate-ai-review-note,
+.candidate-ai-error {
+  color: #a6322a;
+  font-size: .82rem;
+}
+
+.candidate-ai-error {
+  margin: 14px 0 0;
+}
+
+@media (max-width: 640px) {
+  .candidate-ai-heading,
+  .candidate-ai-job {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

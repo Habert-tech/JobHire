@@ -1,0 +1,185 @@
+.jobs-discovery {
+  padding-top: 42px;
+}
+
+.jobs-discovery .home-jobs-heading {
+  align-items: end;
+}
+
+.jobs-discovery-subtitle {
+  margin: 8px 0 0;
+  color: #64746b;
+  font-size: 0.88rem;
+}
+
+.jobs-sort-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #65746b;
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.jobs-sort-control select,
+.jobs-filter-panel input,
+.jobs-filter-panel select {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #dfe8e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #34443b;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.jobs-discovery-layout {
+  display: grid;
+  width: min(1126px, 100%);
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  margin: 0 auto;
+}
+
+.jobs-filter-panel {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid #e3ebe5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(20, 58, 38, 0.04);
+}
+
+.jobs-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jobs-filter-heading h2 {
+  margin: 0;
+  color: #26352d;
+  font-size: 0.95rem;
+}
+
+.jobs-filter-heading button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #087a55;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.jobs-filter-heading button:disabled {
+  color: #a4afa8;
+  cursor: default;
+}
+
+.jobs-filter-panel > label,
+.jobs-salary-filter label {
+  display: grid;
+  gap: 6px;
+  color: #526158;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.jobs-filter-panel input:focus-visible,
+.jobs-filter-panel select:focus-visible,
+.jobs-sort-control select:focus-visible,
+.jobs-filter-heading button:focus-visible {
+  outline: 2px solid #13a572;
+  outline-offset: 2px;
+}
+
+.jobs-salary-filter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #e6ede8;
+  border-radius: 8px;
+}
+
+.jobs-salary-filter legend {
+  padding: 0 4px;
+  color: #526158;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.jobs-results {
+  min-width: 0;
+}
+
+.jobs-results-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: #718078;
+  font-size: 0.78rem;
+}
+
+.jobs-results-summary strong {
+  color: #34443b;
+  font-size: 0.88rem;
+}
+
+.jobs-results .home-job-grid {
+  width: 100%;
+}
+
+.jobs-results > .job-pagination {
+  margin: 24px auto 0;
+}
+
+@media (max-width: 760px) {
+  .jobs-discovery-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .jobs-filter-panel {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jobs-filter-heading {
+    grid-column: 1 / -1;
+  }
+
+  .jobs-salary-filter {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .jobs-filter-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .jobs-filter-heading,
+  .jobs-salary-filter {
+    grid-column: auto;
+  }
+
+  .jobs-discovery .home-jobs-heading {
+    align-items: flex-start;
+  }
+
+  .jobs-sort-control {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

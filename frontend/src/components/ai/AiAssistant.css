@@ -1,0 +1,139 @@
+.ai-assistant {
+  width: min(1126px, calc(100% - 48px));
+  margin: 28px auto 58px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid #dfece5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(6, 78, 59, .06);
+  box-sizing: border-box;
+}
+
+.ai-assistant-heading h2 {
+  margin: 0;
+  color: #123d2e;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.ai-assistant-heading > p:last-child {
+  margin: 8px 0 20px;
+  color: #5b6b62;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.ai-assistant-form {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+}
+
+.ai-assistant-form label {
+  color: #33483c;
+  font-size: .83rem;
+  font-weight: 700;
+}
+
+.ai-assistant-form textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d8e4dc;
+  border-radius: 9px;
+  color: #26352d;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.ai-assistant-form textarea:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+.ai-assistant-form button {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #047857;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.ai-assistant-form button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.ai-assistant-answer {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #edf1ee;
+  color: #34473d;
+  line-height: 1.6;
+}
+
+.ai-assistant-job-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ai-assistant-job {
+  display: grid;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid #dfece5;
+  border-radius: 10px;
+  color: #264236;
+  text-decoration: none;
+}
+
+.ai-assistant-job:hover {
+  border-color: #54aa80;
+  background: #f7fcf9;
+}
+
+.ai-assistant-job span,
+.ai-assistant-job small {
+  color: #63736a;
+  font-size: .79rem;
+}
+
+.ai-assistant-citations {
+  margin-top: 17px;
+  font-size: .82rem;
+}
+
+.ai-assistant-citations ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 7px 0 0;
+  padding-left: 18px;
+}
+
+.ai-assistant-citations a {
+  color: #08744f;
+}
+
+.ai-assistant-error {
+  margin: 14px 0 0;
+  color: #a6322a;
+  font-size: .85rem;
+}
+
+.ai-assistant-status {
+  color: #52665a;
+  font-size: .85rem;
+}
+
+@media (max-width: 640px) {
+  .ai-assistant {
+    width: calc(100% - 36px);
+  }
+}

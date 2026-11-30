@@ -1,0 +1,263 @@
+.candidate-page {
+  width: min(1126px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.candidate-page-heading,
+.candidate-saved-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.candidate-page-heading {
+  margin-bottom: 24px;
+}
+
+.candidate-page-heading h1,
+.candidate-saved-heading h2 {
+  margin: 0;
+  color: var(--text-h);
+}
+
+.candidate-page-heading p:last-child {
+  color: var(--text);
+}
+
+.candidate-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.candidate-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.candidate-panel > h2 {
+  margin: 0 0 20px;
+  color: var(--text-h);
+  font-size: 1.15rem;
+}
+
+.candidate-form {
+  display: grid;
+  gap: 16px;
+}
+
+.candidate-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--text-h);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.candidate-form input,
+.candidate-form textarea,
+.candidate-form select {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+.candidate-form textarea {
+  resize: vertical;
+}
+
+.candidate-submit,
+.candidate-modal-actions button,
+.candidate-modal-heading > button,
+.candidate-saved-list button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.candidate-submit:disabled,
+.candidate-modal-actions button:disabled,
+.candidate-modal-heading > button:disabled,
+.candidate-saved-list button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.candidate-saved-heading {
+  margin-bottom: 18px;
+}
+
+.candidate-saved-heading a {
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.candidate-saved-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.candidate-saved-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.candidate-saved-list li > div {
+  min-width: 0;
+}
+
+.candidate-saved-list a {
+  color: var(--text-h);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.candidate-saved-list p,
+.candidate-empty-state {
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.candidate-saved-list button {
+  flex: 0 0 auto;
+  background: transparent;
+  color: var(--text-h);
+}
+
+.candidate-feedback {
+  margin: 16px 0;
+  color: #047857;
+  font-size: 0.9rem;
+}
+
+.candidate-feedback--error {
+  color: #b91c1c;
+}
+
+.candidate-modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.62);
+}
+
+.candidate-modal {
+  width: min(580px, 100%);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.3);
+}
+
+.candidate-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.candidate-modal-heading h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1.3rem;
+}
+
+.candidate-modal-heading > button,
+.candidate-modal-actions button:first-child {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-h);
+}
+
+.candidate-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.job-status--application-submitted,
+.job-status--application-under-review {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.job-status--application-shortlisted,
+.job-status--application-interview,
+.job-status--application-offered,
+.job-status--application-hired {
+  color: #166534;
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.job-status--application-rejected,
+.job-status--application-withdrawn {
+  color: #475569;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+@media (max-width: 760px) {
+  .candidate-profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .candidate-page {
+    width: calc(100% - 32px);
+    padding-top: 32px;
+  }
+
+  .candidate-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .candidate-saved-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .candidate-modal-backdrop {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,442 @@
+.employer-panel {
+  margin-bottom: 18px;
+  padding: 20px;
+  border: 1px solid #e7ede9;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(19, 62, 42, 0.025);
+}
+
+.employer-panel-heading,
+.employer-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.employer-panel-heading {
+  margin-bottom: 16px;
+}
+
+.employer-panel-heading h2,
+.employer-drawer-header h2 {
+  margin: 0;
+  color: #26352d;
+  font-size: 0.98rem;
+  font-weight: 750;
+}
+
+.employer-panel-heading p {
+  margin: 5px 0 0;
+  color: #859189;
+  font-size: 0.72rem;
+}
+
+.employer-verification-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fff3dc;
+  color: #94620d;
+  font-size: 0.64rem;
+  font-weight: 750;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.employer-verification-badge--verified {
+  background: #e3f7eb;
+  color: #087a45;
+}
+
+.employer-verification-badge--rejected,
+.employer-verification-badge--suspended {
+  background: #fff0ef;
+  color: #a12c24;
+}
+
+.organization-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.organization-form label,
+.employer-review-form label {
+  display: grid;
+  gap: 6px;
+  color: #526158;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.organization-form input,
+.organization-form select,
+.organization-form textarea,
+.employer-review-form input,
+.employer-review-form select,
+.employer-review-form textarea {
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #dfe8e2;
+  border-radius: 7px;
+  background: #fff;
+  color: #34443b;
+  font: inherit;
+  font-size: 0.76rem;
+}
+
+.organization-form textarea,
+.employer-review-form textarea {
+  resize: vertical;
+}
+
+.organization-form-description {
+  grid-column: 1 / -1;
+}
+
+.organization-form > .staff-primary-button {
+  min-height: 38px;
+  margin-top: 14px;
+  border: 0;
+  cursor: pointer;
+}
+
+.organization-form > .staff-primary-button:disabled,
+.employer-review-form > .staff-primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.employer-onboarding-hint {
+  margin: -5px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #f1dfb8;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #795a1c;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.staff-page-heading .staff-primary-button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.staff-page-heading .staff-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.employer-inline-state {
+  padding: 18px 10px;
+  color: #7d8982;
+  font-size: 0.76rem;
+}
+
+.employer-form-error,
+.employer-form-success {
+  margin: 12px 0;
+  padding: 9px 11px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+}
+
+.employer-form-error {
+  border: 1px solid #fecaca;
+  background: #fff7f6;
+  color: #a12c24;
+}
+
+.employer-form-success {
+  border: 1px solid #b8e3cc;
+  background: #effaf3;
+  color: #087a45;
+}
+
+.employer-modal-backdrop,
+.employer-drawer-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 28, 20, 0.48);
+}
+
+.employer-job-modal,
+.employer-drawer {
+  width: min(100%, 850px);
+  max-height: min(90vh, 900px);
+  overflow: auto;
+  padding: 22px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgba(13, 35, 22, 0.22);
+}
+
+.employer-job-modal .employer-drawer-header,
+.employer-drawer-header {
+  margin-bottom: 18px;
+}
+
+.employer-drawer {
+  width: min(100%, 1120px);
+}
+
+.employer-drawer-header .staff-eyebrow {
+  margin: 0 0 5px;
+}
+
+.employer-drawer-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e1e9e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #59685f;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.employer-applicant-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
+}
+
+.employer-applicant-list {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+}
+
+.employer-applicant-option {
+  display: grid;
+  gap: 4px;
+  padding: 11px;
+  border: 1px solid #e6ede8;
+  border-radius: 8px;
+  background: #fff;
+  color: #35453b;
+  cursor: pointer;
+  text-align: left;
+}
+
+.employer-applicant-option.is-selected {
+  border-color: #75c4a0;
+  background: #f0faf4;
+}
+
+.employer-applicant-option strong {
+  overflow: hidden;
+  font-size: 0.73rem;
+  text-overflow: ellipsis;
+}
+
+.employer-applicant-option span {
+  color: #728078;
+  font-size: 0.65rem;
+}
+
+.employer-applicant-details {
+  min-width: 0;
+}
+
+.employer-candidate-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #edf1ee;
+}
+
+.employer-candidate-summary h3,
+.employer-cover-letter h3 {
+  margin: 0;
+  color: #26352d;
+  font-size: 0.86rem;
+}
+
+.employer-candidate-summary p {
+  margin: 4px 0 0;
+  color: #7a8880;
+  font-size: 0.7rem;
+}
+
+.employer-secondary-button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #cfe4d6;
+  border-radius: 7px;
+  background: #f3fbf6;
+  color: #087a55;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.employer-secondary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.employer-resume-preview {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.employer-resume-preview iframe {
+  width: 100%;
+  min-height: 480px;
+  border: 1px solid #e1e9e4;
+  border-radius: 8px;
+}
+
+.employer-candidate-profile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.employer-candidate-profile div {
+  min-width: 0;
+}
+
+.employer-candidate-profile dt {
+  color: #8a9690;
+  font-size: 0.63rem;
+  font-weight: 700;
+}
+
+.employer-candidate-profile dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  color: #3e4e44;
+  font-size: 0.72rem;
+}
+
+.employer-candidate-skills {
+  grid-column: 1 / -1;
+}
+
+.employer-cover-letter {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f8faf8;
+}
+
+.employer-cover-letter p {
+  margin: 7px 0 0;
+  color: #526158;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.employer-review-form {
+  display: grid;
+  gap: 13px;
+}
+
+.employer-review-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e3eae5;
+  border-radius: 8px;
+}
+
+.employer-review-form legend {
+  padding: 0 5px;
+  color: #526158;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.employer-interview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.employer-interview-instructions {
+  grid-column: 1 / -1;
+}
+
+.employer-review-form > .staff-primary-button {
+  min-height: 38px;
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}
+
+.staff-row-actions .staff-edit-link:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 700px) {
+  .employer-applicant-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .employer-applicant-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .organization-form-grid,
+  .employer-candidate-profile,
+  .employer-interview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employer-candidate-skills,
+  .employer-interview-instructions,
+  .organization-form-description {
+    grid-column: auto;
+  }
+
+  .employer-modal-backdrop,
+  .employer-drawer-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .employer-job-modal,
+  .employer-drawer {
+    max-height: 94vh;
+    padding: 18px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .employer-applicant-list {
+    grid-template-columns: 1fr;
+    max-height: 170px;
+    overflow: auto;
+  }
+
+  .employer-candidate-summary {
+    flex-direction: column;
+  }
+}
