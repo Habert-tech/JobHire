@@ -133,6 +133,36 @@
   grid-column: 1 / -1;
 }
 
+.job-form-section {
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.job-form-section > h3 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 0.96rem;
+}
+
+.job-form-section > h3 span {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.job-form-link-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.job-form-character-counter {
+  align-self: flex-end;
+  color: var(--text);
+  font-size: 0.74rem;
+}
+
 .job-form-submit {
   align-self: flex-start;
   min-height: 42px;
@@ -168,5 +198,9 @@
 
   .job-form-description {
     grid-column: auto;
+  }
+
+  .job-form-link-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line no-unused-vars -- Link is referenced in JSX.
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   createEmployerJob,
   getEmployerJobs,
@@ -8,6 +8,7 @@ import {
 } from '../api/employerApi';
 import { deleteJob } from '../api/jobApi';
 import { useAuth } from '../auth/useAuth';
+import { normalizeRole } from '../auth/roles';
 // eslint-disable-next-line no-unused-vars -- ApplicantReviewDrawer is rendered in JSX.
 import ApplicantReviewDrawer from '../components/employer/ApplicantReviewDrawer';
 // eslint-disable-next-line no-unused-vars -- OrganizationProfilePanel is rendered in JSX.
@@ -16,6 +17,8 @@ import OrganizationProfilePanel from '../components/employer/OrganizationProfile
 import JobForm from '../components/jobs/JobForm';
 import { formatDate } from '../utils/formatters';
 import { getStatusConfig, JOB_STATUSES } from '../utils/statusHelpers';
+// eslint-disable-next-line no-unused-vars -- EmployerUpgradeModal is rendered in JSX.
+import EmployerUpgradeModal from '../components/employer/EmployerUpgradeModal';
 import '../components/jobs/JobCard.css';
 import './StaffDashboardPage.css';
 import './EmployerATS.css';
@@ -37,7 +40,10 @@ function getJobId(job) {
 }
 
 export default function StaffDashboardPage() {
-  const { user, logout } = useAuth();
+  const { user, logout, upgradeToEmployer } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [jobs, setJobs] = useState([]);
   const [organization, setOrganization] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -51,15 +57,59 @@ export default function StaffDashboardPage() {
   const [jobToEdit, setJobToEdit] = useState(null);
   const [isSavingJob, setIsSavingJob] = useState(false);
   const [reviewJob, setReviewJob] = useState(null);
+  const [isUpgrading, setIsUpgrading] = useState(false);
+  const [upgradeError, setUpgradeError] = useState('');
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
+  const [upgradeJobId, setUpgradeJobId] = useState('');
+  const [isEmployerVerified, setIsEmployerVerified] = useState(Boolean(user?.isVerifiedEmployer));
+  const userRole = user?.role || '';
+  const normalizedRole = normalizeRole(userRole);
+  const isEmployerAccount = normalizedRole === 'employer';
+  const canUpgradeAccount = normalizedRole === 'jobseeker';
+  const shouldOpenJobForm = searchParams.get('createJob') === '1';
+  const activeSection = location.hash === '#manage-jobs' ? 'manage-jobs' : 'overview';
 
   const handleOrganizationChange = useCallback((value) => {
     setOrganization(value);
   }, []);
 
+  const openJobForm = useCallback((job = null) => {
+    setJobToEdit(job);
+    setIsJobFormOpen(true);
+    setActionError('');
+  }, []);
+
+  const closeJobForm = useCallback(() => {
+    setIsJobFormOpen(false);
+    setJobToEdit(null);
+    if (shouldOpenJobForm) {
+      setSearchParams((current) => {
+        const next = new URLSearchParams(current);
+        next.delete('createJob');
+        return next;
+      }, { replace: true });
+    }
+  }, [setSearchParams, shouldOpenJobForm]);
+
+  const isCreateJobModalOpen = isJobFormOpen
+    || (isEmployerAccount && shouldOpenJobForm && !isLoading && Boolean(organization));
+
+  useEffect(() => {
+    const sectionId = location.hash.slice(1);
+    if (sectionId === 'overview' || sectionId === 'manage-jobs') {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [location.hash]);
+
   useEffect(() => {
     let active = true;
 
     async function loadJobs() {
+      if (!isEmployerAccount) {
+        setIsLoading(false);
+        return;
+      }
+
       setIsLoading(true);
       setLoadError('');
       try {
@@ -85,7 +135,7 @@ export default function StaffDashboardPage() {
     return () => {
       active = false;
     };
-  }, [refreshKey]);
+  }, [refreshKey, isEmployerAccount]);
 
   const statusCounts = useMemo(() => {
     const counts = Object.fromEntries(JOB_STATUSES.map((status) => [status, 0]));
@@ -111,17 +161,11 @@ export default function StaffDashboardPage() {
   }, [jobs, search, statusFilter]);
 
   const userName = user?.displayName || user?.name || user?.email || 'Employer';
-  const userRole = user?.role || 'Employer';
+  const displayedRole = userRole || 'Account';
   const userInitial = userName.charAt(0).toUpperCase();
   const pendingCount = statusCounts.pending;
   const publishedCount = statusCounts.published;
   const isStatsUnavailable = isLoading || Boolean(loadError);
-
-  function openJobForm(job = null) {
-    setJobToEdit(job);
-    setIsJobFormOpen(true);
-    setActionError('');
-  }
 
   async function handleJobSubmit(payload) {
     setIsSavingJob(true);
@@ -136,8 +180,7 @@ export default function StaffDashboardPage() {
         const created = await createEmployerJob(payload);
         setJobs((current) => [created, ...current]);
       }
-      setIsJobFormOpen(false);
-      setJobToEdit(null);
+      closeJobForm();
     } catch (error) {
       setActionError(getErrorMessage(error));
     } finally {
@@ -166,6 +209,35 @@ export default function StaffDashboardPage() {
     }
   }
 
+  async function handleEmployerUpgrade() {
+    setIsUpgrading(true);
+    setUpgradeError('');
+    try {
+      await upgradeToEmployer();
+      setRefreshKey((key) => key + 1);
+    } catch (error) {
+      setUpgradeError(getErrorMessage(error));
+    } finally {
+      setIsUpgrading(false);
+    }
+  }
+
+  function navigateToSection(event, section) {
+    event.preventDefault();
+    const hash = `#${section}`;
+    if (location.hash === hash) {
+      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    navigate({ pathname: location.pathname, search: location.search, hash });
+  }
+
+  function openUpgradeModal(jobId = '') {
+    setUpgradeJobId(jobId);
+    setIsUpgradeModalOpen(true);
+  }
+
   return (
     <div className="staff-dashboard">
       <aside className="staff-sidebar" aria-label="Dashboard navigation">
@@ -176,11 +248,21 @@ export default function StaffDashboardPage() {
 
         <p className="staff-sidebar-label">Workspace</p>
         <nav className="staff-side-nav">
-          <a className="staff-side-link is-active" href="#overview" aria-current="page">
+          <a
+            className={`staff-side-link${activeSection === 'overview' ? ' is-active' : ''}`}
+            href="#overview"
+            aria-current={activeSection === 'overview' ? 'location' : undefined}
+            onClick={(event) => navigateToSection(event, 'overview')}
+          >
             <span className="staff-side-icon" aria-hidden="true">O</span>
             Overview
           </a>
-          <a className="staff-side-link" href="#manage-jobs">
+          <a
+            className={`staff-side-link${activeSection === 'manage-jobs' ? ' is-active' : ''}`}
+            href="#manage-jobs"
+            aria-current={activeSection === 'manage-jobs' ? 'location' : undefined}
+            onClick={(event) => navigateToSection(event, 'manage-jobs')}
+          >
             <span className="staff-side-icon" aria-hidden="true">J</span>
             Manage Jobs
           </a>
@@ -195,7 +277,7 @@ export default function StaffDashboardPage() {
             <span className="staff-avatar" aria-hidden="true">{userInitial}</span>
             <span className="staff-sidebar-profile-text">
               <strong>{userName}</strong>
-              <small>{userRole}</small>
+              <small>{displayedRole}</small>
             </span>
           </div>
           <button className="staff-sidebar-logout" type="button" onClick={logout}>
@@ -223,6 +305,33 @@ export default function StaffDashboardPage() {
         </header>
 
         <div className="staff-content" id="overview">
+          {!isEmployerAccount ? (
+            <section className="staff-page-heading" aria-labelledby="hiring-access-heading">
+              <div>
+                <p className="staff-eyebrow">Employer workspace</p>
+                <h1 id="hiring-access-heading">Hiring dashboard</h1>
+                <p className="staff-page-subtitle">
+                  Your account is currently set up as a {displayedRole}. Upgrade to an employer account to create an organization and manage job listings.
+                </p>
+              </div>
+              {canUpgradeAccount ? (
+                <button
+                  className="staff-primary-button"
+                  type="button"
+                  onClick={handleEmployerUpgrade}
+                  disabled={isUpgrading}
+                >
+                  {isUpgrading ? 'Switching account...' : 'Upgrade to employer'}
+                </button>
+              ) : (
+                <p className="staff-alert" role="alert">
+                  This account type cannot access the employer workspace.
+                </p>
+              )}
+              {upgradeError && <p className="staff-alert" role="alert">{upgradeError}</p>}
+            </section>
+          ) : (
+            <>
           <section className="staff-page-heading">
             <div>
               <p className="staff-eyebrow">Employer workspace</p>
@@ -237,6 +346,13 @@ export default function StaffDashboardPage() {
               title={!organization ? 'Register an organization before creating a job' : undefined}
             >
               + Create listing
+            </button>
+            <button
+              className="staff-upgrade-button"
+              type="button"
+              onClick={() => openUpgradeModal()}
+            >
+              Upgrade / Boost via M-Pesa
             </button>
           </section>
 
@@ -292,6 +408,7 @@ export default function StaffDashboardPage() {
                 <span className="staff-kpi-caption">Employer account</span>
                 <strong>{userName}</strong>
                 <span>{user?.email || userRole}</span>
+                {isEmployerVerified && <span className="employer-verification-badge employer-verification-badge--verified">Verified Employer</span>}
               </div>
             </article>
           </section>
@@ -367,8 +484,23 @@ export default function StaffDashboardPage() {
             ) : loadError ? (
               <div className="staff-table-state">Your listings could not be loaded.</div>
             ) : filteredJobs.length === 0 ? (
-              <div className="staff-table-state">
-                {jobs.length ? 'No listings match these filters.' : 'No job listings yet.'}
+              <div className={`staff-table-state${jobs.length ? '' : ' staff-empty-state'}`}>
+                {jobs.length ? (
+                  'No listings match these filters.'
+                ) : (
+                  <>
+                    <p>No job listings yet.</p>
+                    <button
+                      className="staff-primary-button"
+                      type="button"
+                      onClick={() => openJobForm()}
+                      disabled={!organization}
+                      title={!organization ? 'Register an organization before creating a job' : undefined}
+                    >
+                      Post a Job
+                    </button>
+                  </>
+                )}
               </div>
             ) : (
               <div className="staff-table-scroll">
@@ -380,6 +512,7 @@ export default function StaffDashboardPage() {
                       <th scope="col">Posted</th>
                       <th scope="col">Publication</th>
                       <th scope="col">Verification</th>
+                      <th scope="col">Upgrade</th>
                       <th scope="col"><span className="staff-visually-hidden">Actions</span></th>
                     </tr>
                   </thead>
@@ -413,6 +546,20 @@ export default function StaffDashboardPage() {
                             <span className={`employer-verification-badge employer-verification-badge--${job.verificationStatus || (job.status === 'verified' ? 'verified' : 'pending')}`}>
                               {job.verificationStatus || (job.status === 'verified' ? 'verified' : 'pending')}
                             </span>
+                          </td>
+                          <td>
+                            {job.isFeatured ? (
+                              <span className="staff-featured-label">Featured</span>
+                            ) : (
+                              <button
+                                className="staff-upgrade-row-button"
+                                type="button"
+                                onClick={() => openUpgradeModal(jobId)}
+                                disabled={!jobId}
+                              >
+                                Boost via M-Pesa
+                              </button>
+                            )}
                           </td>
                           <td>
                             <div className="staff-row-actions">
@@ -457,10 +604,12 @@ export default function StaffDashboardPage() {
               </div>
             )}
           </section>
+            </>
+          )}
         </div>
       </main>
 
-      {isJobFormOpen && (
+      {isCreateJobModalOpen && (
         <div className="employer-modal-backdrop">
           <section className="employer-job-modal" role="dialog" aria-modal="true" aria-labelledby="job-form-heading">
             <header className="employer-drawer-header">
@@ -468,7 +617,7 @@ export default function StaffDashboardPage() {
                 <p className="staff-eyebrow">Vacancy management</p>
                 <h2 id="job-form-heading">{jobToEdit ? 'Edit job' : 'Create job'}</h2>
               </div>
-              <button className="employer-drawer-close" type="button" onClick={() => setIsJobFormOpen(false)} aria-label="Close job form">×</button>
+              <button className="employer-drawer-close" type="button" onClick={closeJobForm} aria-label="Close job form">×</button>
             </header>
             <JobForm
               key={getJobId(jobToEdit) || 'new-job'}
@@ -485,6 +634,25 @@ export default function StaffDashboardPage() {
           key={getJobId(reviewJob)}
           job={reviewJob}
           onClose={() => setReviewJob(null)}
+        />
+      )}
+      {isEmployerAccount && isUpgradeModalOpen && (
+        <EmployerUpgradeModal
+          jobs={jobs}
+          initialJobId={upgradeJobId}
+          onClose={() => setIsUpgradeModalOpen(false)}
+          onComplete={(payment) => {
+            if (payment.upgradeType === 'verified_employer') {
+              setIsEmployerVerified(true);
+            }
+            if (payment.upgradeType === 'featured_job') {
+              setJobs((current) => current.map((job) => (
+                getJobId(job) === upgradeJobId || getJobId(job) === payment.jobId
+                  ? { ...job, isFeatured: true }
+                  : job
+              )));
+            }
+          }}
         />
       )}
     </div>

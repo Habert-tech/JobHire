@@ -156,6 +156,60 @@ const jobSchema = new mongoose.Schema(
       trim: true,
       maxlength: 2048
     },
+    companyWebsite: {
+      type: String,
+      trim: true,
+      maxlength: 2048,
+      default: '',
+      validate: {
+        validator(value) {
+          return !value || isHttpUrl(value);
+        },
+        message: 'Company website must use HTTP or HTTPS'
+      }
+    },
+    companyLinkedin: {
+      type: String,
+      trim: true,
+      maxlength: 2048,
+      default: '',
+      validate: {
+        validator(value) {
+          return !value || isHttpUrl(value);
+        },
+        message: 'Company LinkedIn URL must use HTTP or HTTPS'
+      }
+    },
+    companyInstagram: {
+      type: String,
+      trim: true,
+      maxlength: 2048,
+      default: '',
+      validate: {
+        validator(value) {
+          return !value || isHttpUrl(value);
+        },
+        message: 'Company Instagram URL must use HTTP or HTTPS'
+      }
+    },
+    companyTiktok: {
+      type: String,
+      trim: true,
+      maxlength: 2048,
+      default: '',
+      validate: {
+        validator(value) {
+          return !value || isHttpUrl(value);
+        },
+        message: 'Company TikTok URL must use HTTP or HTTPS'
+      }
+    },
+    applicationInstructions: {
+      type: String,
+      trim: true,
+      maxlength: 1500,
+      default: ''
+    },
   },
   {
     timestamps: true, // Automatically adds createdAt and updatedAt fields

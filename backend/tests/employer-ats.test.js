@@ -196,13 +196,30 @@ test('employer applicant listing is owner-scoped and populates candidate details
                     populate(pathName, selection) {
                         assert.equal(pathName, 'applicant');
                         assert.match(selection, /skills/);
+                        for (const field of [
+                            'linkedinUrl',
+                            'portfolioUrl',
+                            'tiktokUrl',
+                            'instagramUrl',
+                            'youtubeUrl',
+                            'furtherInfo'
+                        ]) {
+                            assert.match(selection, new RegExp(`\\b${field}\\b`));
+                        }
                         return this;
                     },
                     select(selection) {
                         assert.equal(selection, '+recruiterNotes');
                         return this;
                     },
-                    sort: async () => [{ _id: applicationId, recruiterNotes: 'Private note' }]
+                    sort: async () => [{
+                        _id: applicationId,
+                        recruiterNotes: 'Private note',
+                        applicant: {
+                            linkedinUrl: 'https://linkedin.example/in/candidate',
+                            furtherInfo: 'Available to relocate.'
+                        }
+                    }]
                 };
             }
         }]
@@ -219,7 +236,10 @@ test('employer applicant listing is owner-scoped and populates candidate details
             { headers: { Authorization: `Bearer ${tokenFor(employerId)}` } }
         );
         assert.equal(allowed.status, 200);
-        assert.deepEqual(await allowed.json(), [{ _id: applicationId, recruiterNotes: 'Private note' }]);
+        const applications = await allowed.json();
+        assert.equal(applications[0].recruiterNotes, 'Private note');
+        assert.equal(applications[0].applicant.linkedinUrl, 'https://linkedin.example/in/candidate');
+        assert.equal(applications[0].applicant.furtherInfo, 'Available to relocate.');
         assert.equal(applicationQueryCount, 1);
     }));
 });

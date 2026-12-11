@@ -104,7 +104,12 @@ test('multi-filter discovery applies text, geography, work, type, salary, sortin
         title: 'Teacher',
         openDate: new Date('2026-11-19T00:00:00.000Z'),
         deadline: new Date('2026-12-04T00:00:00.000Z'),
-        isFeatured: true
+        isFeatured: true,
+        companyWebsite: 'https://company.example',
+        companyLinkedin: 'https://linkedin.example/company/test',
+        companyInstagram: 'https://instagram.example/company',
+        companyTiktok: 'https://tiktok.example/@company',
+        applicationInstructions: 'Bring identification to the interview.'
     };
     await withModelStubs([
         [Organization, { distinct: async () => [organizationId] }],
@@ -148,6 +153,11 @@ test('multi-filter discovery applies text, geography, work, type, salary, sortin
             [body.data[0].openDate, body.data[0].deadline, body.data[0].isFeatured],
             ['2026-11-19T00:00:00.000Z', '2026-12-04T00:00:00.000Z', true]
         );
+        assert.equal(body.data[0].companyWebsite, listedJob.companyWebsite);
+        assert.equal(body.data[0].companyLinkedin, listedJob.companyLinkedin);
+        assert.equal(body.data[0].companyInstagram, listedJob.companyInstagram);
+        assert.equal(body.data[0].companyTiktok, listedJob.companyTiktok);
+        assert.equal(body.data[0].applicationInstructions, listedJob.applicationInstructions);
         assert.deepEqual(capturedSort, { createdAt: -1, _id: -1 });
         const clauses = capturedFilter.$and;
         assert.ok(clauses.some((clause) => clause.$text?.$search === 'teacher literacy'));
@@ -164,7 +174,9 @@ test('job detail includes openDate, deadline, and featured status', async () => 
         status: 'verified',
         openDate: new Date('2026-11-19T00:00:00.000Z'),
         deadline: new Date('2026-12-04T00:00:00.000Z'),
-        isFeatured: true
+        isFeatured: true,
+        companyWebsite: 'https://company.example',
+        applicationInstructions: 'Email a portfolio after applying.'
     };
     await withModelStubs([
         [Job, {
@@ -181,6 +193,8 @@ test('job detail includes openDate, deadline, and featured status', async () => 
             [body.openDate, body.deadline, body.isFeatured],
             ['2026-11-19T00:00:00.000Z', '2026-12-04T00:00:00.000Z', true]
         );
+        assert.equal(body.companyWebsite, detailJob.companyWebsite);
+        assert.equal(body.applicationInstructions, detailJob.applicationInstructions);
     }));
 });
 
@@ -252,7 +266,13 @@ test('external vacancies cannot create an in-JobHire application', async () => {
 });
 
 test('applications enforce openDate and deadline while allowing an open job', async () => {
-    let openDate = new Date('2026-12-03T00:00:00.000Z');
+    let openDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const openingDate = openDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC'
+    });
     let deadline = new Date(Date.now() + 24 * 60 * 60 * 1000);
     let applicationCreateCalls = 0;
     await withModelStubs([
@@ -283,7 +303,7 @@ test('applications enforce openDate and deadline while allowing an open job', as
         });
         const earlyBody = await earlyResponse.json();
         assert.equal(earlyResponse.status, 400);
-        assert.deepEqual(earlyBody, { message: 'Applications open on Dec 3, 2026.' });
+        assert.deepEqual(earlyBody, { message: `Applications open on ${openingDate}.` });
         assert.equal(applicationCreateCalls, 0);
         assert.deepEqual(fs.readdirSync(resumeDirectory), []);
 

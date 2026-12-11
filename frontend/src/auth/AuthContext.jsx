@@ -5,6 +5,7 @@ import {
   loginStaff,
   logoutStaff,
   registerStaff,
+  upgradeToEmployer as upgradeToEmployerRequest,
   verifyOtp as verifyOtpRequest
 } from '../api/authApi';
 import { getToken, removeToken, setToken as storeToken } from '../utils/storage';
@@ -169,6 +170,16 @@ export function AuthProvider({ children }) {
     return response;
   }, [saveAuth]);
 
+  const upgradeToEmployer = useCallback(async () => {
+    const response = await upgradeToEmployerRequest();
+    const updatedUser = extractUser(response);
+    if (!updatedUser) {
+      throw new Error('Employer upgrade response did not include a user');
+    }
+    setUser(updatedUser);
+    return updatedUser;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await logoutStaff();
@@ -187,9 +198,21 @@ export function AuthProvider({ children }) {
     login,
     register,
     verifyOtp,
+    upgradeToEmployer,
     logout,
     acceptToken
-  }), [user, token, loading, isAuthenticated, login, register, verifyOtp, logout, acceptToken]);
+  }), [
+    user,
+    token,
+    loading,
+    isAuthenticated,
+    login,
+    register,
+    verifyOtp,
+    upgradeToEmployer,
+    logout,
+    acceptToken
+  ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

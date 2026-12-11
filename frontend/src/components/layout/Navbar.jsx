@@ -2,12 +2,16 @@ import { useState } from 'react';
 // eslint-disable-next-line no-unused-vars -- Link is referenced in JSX.
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
+import { normalizeRole } from '../../auth/roles';
 import './Navbar.css';
 
 export default function Navbar() {
   const { user, isAuthenticated, loading, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const role = normalizeRole(user?.role);
+  const isEmployer = role === 'employer';
+  const isCandidate = role === 'jobseeker';
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -54,15 +58,39 @@ export default function Navbar() {
               <span className="navbar-auth-loading" role="status">Checking session...</span>
             ) : isAuthenticated ? (
               <>
-                <Link className="navbar-link" to="/my-applications" onClick={closeMenu}>
-                  My Applications
-                </Link>
-                <Link className="navbar-link" to="/candidate/profile" onClick={closeMenu}>
-                  Candidate Profile
-                </Link>
-                <Link className="navbar-link navbar-post-job" to="/jobs/new" onClick={closeMenu}>
-                  Post a Job
-                </Link>
+                {isCandidate && (
+                  <>
+                    <Link className="navbar-link" to="/my-applications" onClick={closeMenu}>
+                      My Applications
+                    </Link>
+                    <Link className="navbar-link" to="/candidate/profile" onClick={closeMenu}>
+                      Candidate Profile
+                    </Link>
+                  </>
+                )}
+                {isEmployer && (
+                  <>
+                    <Link
+                      className="navbar-link navbar-post-job"
+                      to="/dashboard?createJob=1"
+                      onClick={closeMenu}
+                    >
+                      Post a Job
+                    </Link>
+                    <Link
+                      className="navbar-link"
+                      to="/dashboard#manage-jobs"
+                      onClick={closeMenu}
+                    >
+                      Employer Dashboard
+                    </Link>
+                  </>
+                )}
+                {role === 'admin' && (
+                  <Link className="navbar-link" to="/admin" onClick={closeMenu}>
+                    Admin Dashboard
+                  </Link>
+                )}
                 <div className="navbar-user">
                   <span className="navbar-user-name">
                     {user?.displayName || user?.name || user?.email || 'Account'}

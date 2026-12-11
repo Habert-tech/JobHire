@@ -1,8 +1,24 @@
 const mongoose = require('mongoose');
 const Job = require('../models/Job');
 const Staff = require('../models/Staff');
+const { normalizeOptionalHttpUrl } = require('../utils/urlValidation');
 
-const PROFILE_FIELDS = ['headline', 'skills', 'phone', 'location', 'workModePreference'];
+const PROFILE_URL_FIELDS = [
+    'linkedinUrl',
+    'portfolioUrl',
+    'tiktokUrl',
+    'instagramUrl',
+    'youtubeUrl'
+];
+const PROFILE_FIELDS = [
+    'headline',
+    'skills',
+    'phone',
+    'location',
+    'workModePreference',
+    ...PROFILE_URL_FIELDS,
+    'furtherInfo'
+];
 const WORK_MODES = ['any', 'remote', 'hybrid', 'on-site'];
 
 function getUserId(req) {
@@ -15,7 +31,13 @@ function selectProfile(user) {
         skills: Array.isArray(user.skills) ? user.skills : [],
         phone: user.phone || '',
         location: user.location || '',
-        workModePreference: user.workModePreference || 'any'
+        workModePreference: user.workModePreference || 'any',
+        linkedinUrl: user.linkedinUrl || '',
+        portfolioUrl: user.portfolioUrl || '',
+        tiktokUrl: user.tiktokUrl || '',
+        instagramUrl: user.instagramUrl || '',
+        youtubeUrl: user.youtubeUrl || '',
+        furtherInfo: user.furtherInfo || ''
     };
 }
 
@@ -45,7 +67,21 @@ function profileUpdates(body) {
         }
 
         const value = body[field].trim();
-        const maxLength = field === 'headline' ? 160 : field === 'phone' ? 30 : 120;
+        if (PROFILE_URL_FIELDS.includes(field)) {
+            const normalizedUrl = normalizeOptionalHttpUrl(value);
+            if (normalizedUrl === null) {
+                return null;
+            }
+            updates[field] = normalizedUrl;
+            continue;
+        }
+
+        const maxLength = {
+            headline: 160,
+            phone: 30,
+            location: 120,
+            furtherInfo: 1000
+        }[field] || Infinity;
         if (value.length > maxLength || (field === 'workModePreference' && !WORK_MODES.includes(value))) {
             return null;
         }

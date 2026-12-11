@@ -146,7 +146,7 @@ test('resume upload accepts PDF, stores it privately, and creates the applicatio
         const body = await response.json();
 
         assert.equal(response.status, 201);
-        assert.equal(body.status, 'submitted');
+        assert.equal(body.status, 'pending');
         assert.equal(body.coverLetter, 'I am interested in this role.');
         assert.equal(Object.hasOwn(body, 'resumeStorageKey'), false);
         assert.match(body.resumeUrl, /^\/api\/applications\/[0-9a-f]+\/resume$/);
@@ -164,7 +164,7 @@ test('resume upload accepts PDF, stores it privately, and creates the applicatio
         });
         const docxBody = await docxResponse.json();
         assert.equal(docxResponse.status, 201);
-        assert.equal(docxBody.status, 'submitted');
+        assert.equal(docxBody.status, 'pending');
         assert.equal(fs.existsSync(path.join(resumeDirectory, created.resumeStorageKey)), true);
     }));
 });

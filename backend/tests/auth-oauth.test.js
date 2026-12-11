@@ -3,12 +3,16 @@ const { test } = require('node:test');
 const express = require('express');
 const passport = require('passport');
 const FacebookStrategy = require('passport-facebook').Strategy;
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const Staff = require('../models/Staff');
 const authController = require('../controllers/authController');
 const authRoutes = require('../routes/authRoutes');
 const { getFacebookCallbackUrl } = require('../utils/oauthUrls');
 
 async function withServer(run) {
     const app = express();
+    app.use(express.json());
     app.use('/api/auth', authRoutes);
     const server = await new Promise((resolve) => {
         const listeningServer = app.listen(0, () => resolve(listeningServer));
@@ -22,6 +26,235 @@ async function withServer(run) {
         });
     }
 }
+
+test('POST /api/auth/login returns a token and user for valid credentials', async () => {
+    const originalFindOne = Staff.findOne;
+    const originalJwtSecret = process.env.JWT_SECRET;
+    const staff = {
+        _id: '507f1f77bcf86cd799439011',
+        email: 'user@example.test',
+        password: await bcrypt.hash('correct-password', 4),
+        displayName: 'JobHire User',
+        role: 'jobseeker',
+        isVerified: true,
+        accountStatus: 'active'
+    };
+    Staff.findOne = async (filter) => {
+        assert.deepEqual(filter, { email: 'user@example.test' });
+        return staff;
+    };
+    process.env.JWT_SECRET = 'auth-login-test-secret';
+
+    try {
+        await withServer(async (baseUrl) => {
+            const response = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: ' user@example.test ', password: 'correct-password' })
+            });
+            const body = await response.json();
+
+            assert.equal(response.status, 200);
+            assert.equal(typeof body.token, 'string');
+            assert.deepEqual(body.user, {
+                id: staff._id,
+                displayName: 'JobHire User',
+                email: 'user@example.test',
+                avatar: null,
+                role: 'jobseeker'
+            });
+            assert.equal(Object.hasOwn(body, 'password'), false);
+        });
+    } finally {
+        Staff.findOne = originalFindOne;
+        if (originalJwtSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalJwtSecret;
+        }
+    }
+});
+
+test('POST /api/auth/login rejects invalid credentials without issuing a token', async () => {
+    const originalFindOne = Staff.findOne;
+    const staff = {
+        email: 'user@example.test',
+        password: await bcrypt.hash('correct-password', 4),
+        accountStatus: 'active'
+    };
+    Staff.findOne = async () => staff;
+
+    try {
+        await withServer(async (baseUrl) => {
+            const response = await fetch(`${baseUrl}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: staff.email, password: 'wrong-password' })
+            });
+            const body = await response.json();
+
+            assert.equal(response.status, 401);
+            assert.deepEqual(body, { message: 'Invalid email or password' });
+        });
+    } finally {
+        Staff.findOne = originalFindOne;
+    }
+});
+
+test('POST /api/auth/register rejects invalid fields before sending email', async () => {
+    const originalFindOne = Staff.findOne;
+    Staff.findOne = async () => {
+        assert.fail('Invalid registration must not query or create an account');
+    };
+
+    try {
+        await withServer(async (baseUrl) => {
+            const response = await fetch(`${baseUrl}/api/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: '', email: 'invalid', password: '' })
+            });
+
+            assert.equal(response.status, 400);
+            assert.deepEqual(await response.json(), {
+                message: 'Name, valid email, and password are required'
+            });
+        });
+    } finally {
+        Staff.findOne = originalFindOne;
+    }
+});
+
+test('POST /api/auth/register rejects privileged account roles', async () => {
+    const originalFindOne = Staff.findOne;
+    Staff.findOne = async () => {
+        assert.fail('Invalid registration role must not query or create an account');
+    };
+
+    try {
+        await withServer(async (baseUrl) => {
+            const response = await fetch(`${baseUrl}/api/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: 'JobHire User',
+                    email: 'user@example.test',
+                    password: 'strong-password',
+                    role: 'admin'
+                })
+            });
+
+            assert.equal(response.status, 400);
+            assert.deepEqual(await response.json(), {
+                message: 'Role must be jobseeker or employer'
+            });
+        });
+    } finally {
+        Staff.findOne = originalFindOne;
+    }
+});
+
+test('POST /api/auth/verify-otp verifies a valid code and returns auth data', async () => {
+    const originalFindOne = Staff.findOne;
+    const originalJwtSecret = process.env.JWT_SECRET;
+    const staff = {
+        _id: '507f1f77bcf86cd799439011',
+        email: 'user@example.test',
+        name: 'JobHire User',
+        role: 'recruiter',
+        otp: '123456',
+        otpExpiry: new Date(Date.now() + 60_000),
+        async save() {}
+    };
+    Staff.findOne = async (filter) => {
+        assert.deepEqual(filter, { email: staff.email });
+        return staff;
+    };
+    process.env.JWT_SECRET = 'auth-otp-test-secret';
+
+    try {
+        await withServer(async (baseUrl) => {
+            const response = await fetch(`${baseUrl}/api/auth/verify-otp`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: staff.email, otp: '123456' })
+            });
+            const body = await response.json();
+
+            assert.equal(response.status, 200);
+            assert.equal(typeof body.token, 'string');
+            assert.equal(body.user.id, staff._id);
+            assert.equal(body.user.role, 'employer');
+            assert.equal(staff.isVerified, true);
+            assert.equal(staff.otp, null);
+            assert.equal(staff.otpExpiry, null);
+        });
+    } finally {
+        Staff.findOne = originalFindOne;
+        if (originalJwtSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalJwtSecret;
+        }
+    }
+});
+
+test('POST /api/auth/employer-upgrade persists the employer role and returns it', async () => {
+    const originalFindById = Staff.findById;
+    const originalJwtSecret = process.env.JWT_SECRET;
+    const account = {
+        _id: '507f1f77bcf86cd799439011',
+        name: 'JobHire User',
+        email: 'user@example.test',
+        role: 'student',
+        accountStatus: 'active',
+        async save() {
+            this.saved = true;
+        }
+    };
+    let lookupCount = 0;
+    Staff.findById = (id) => {
+        assert.equal(String(id), account._id);
+        lookupCount += 1;
+        if (lookupCount === 1) {
+            return {
+                select: async (fields) => {
+                    assert.equal(fields, '_id role accountStatus');
+                    return account;
+                }
+            };
+        }
+        return account;
+    };
+    process.env.JWT_SECRET = 'auth-upgrade-test-secret';
+
+    try {
+        await withServer(async (baseUrl) => {
+            const response = await fetch(`${baseUrl}/api/auth/employer-upgrade`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${jwt.sign(
+                        { id: account._id, role: 'admin' },
+                        process.env.JWT_SECRET
+                    )}`
+                }
+            });
+            const body = await response.json();
+
+            assert.equal(response.status, 200);
+            assert.equal(account.role, 'employer');
+            assert.equal(account.saved, true);
+            assert.equal(body.user.role, 'employer');
+        });
+    } finally {
+        Staff.findById = originalFindById;
+        if (originalJwtSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalJwtSecret;
+        }
+    }
+});
 
 test('Facebook OAuth reports missing configuration and provides an error fallback', async () => {
     const appId = process.env.FACEBOOK_APP_ID;

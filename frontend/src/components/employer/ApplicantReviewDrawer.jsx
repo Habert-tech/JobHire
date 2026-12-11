@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   getJobApplications,
+  updateApplicationStatus,
   updateEmployerApplication
 } from '../../api/employerApi';
 import {
@@ -8,13 +9,19 @@ import {
   previewApplicationResume
 } from '../../api/candidateApi';
 
-const EMPLOYER_STATUSES = [
-  'under_review',
-  'shortlisted',
-  'interview',
-  'offered',
-  'hired',
-  'rejected'
+const APPLICATION_STATUS_ACTIONS = [
+  { status: 'shortlisted', label: 'Shortlist' },
+  { status: 'interview', label: 'Schedule Interview' },
+  { status: 'hired', label: 'Hire' },
+  { status: 'rejected', label: 'Reject' }
+];
+
+const APPLICANT_PROFILE_LINKS = [
+  { name: 'linkedinUrl', label: 'LinkedIn' },
+  { name: 'portfolioUrl', label: 'Portfolio / GitHub' },
+  { name: 'tiktokUrl', label: 'TikTok' },
+  { name: 'instagramUrl', label: 'Instagram' },
+  { name: 'youtubeUrl', label: 'YouTube' }
 ];
 
 function getErrorMessage(error) {
@@ -47,16 +54,42 @@ function interviewFields(application) {
   };
 }
 
+function getExternalUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) {
+    return '';
+  }
+  const trimmed = value.trim();
+  if (/^[/?#]/.test(trimmed)) {
+    return '';
+  }
+
+  const protocolMatch = trimmed.match(/^([a-z][a-z\d+.-]*):/i);
+  const isHostWithPort = /^[a-z\d.-]+:\d+(?:[/?#]|$)/i.test(trimmed)
+    && trimmed.slice(0, trimmed.indexOf(':')).includes('.');
+  const hasHttpProtocol = /^https?:\/\//i.test(trimmed);
+  if (protocolMatch && !isHostWithPort && !hasHttpProtocol) {
+    return '';
+  }
+
+  try {
+    const url = new URL(hasHttpProtocol ? trimmed : `https://${trimmed}`);
+    return ['http:', 'https:'].includes(url.protocol) && url.hostname ? url.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
 export default function ApplicantReviewDrawer({ job, onClose }) {
   const [applications, setApplications] = useState([]);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [pdfDownloadingId, setPdfDownloadingId] = useState('');
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [resumePreview, setResumePreview] = useState('');
-  const [status, setStatus] = useState('');
   const [notes, setNotes] = useState('');
+  const [employerNote, setEmployerNote] = useState('');
   const [interview, setInterview] = useState(interviewFields(null));
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -72,8 +105,8 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
         const firstApplication = rows[0] || null;
         setApplications(rows);
         setSelectedId(firstApplication?._id || '');
-        setStatus(firstApplication?.status || '');
         setNotes(firstApplication?.recruiterNotes || '');
+        setEmployerNote(firstApplication?.employerNote || '');
         setInterview(interviewFields(firstApplication));
       })
       .catch((requestError) => {
@@ -107,8 +140,8 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
       setResumePreview('');
     }
     setSelectedId(application._id);
-    setStatus(application.status || '');
     setNotes(application.recruiterNotes || '');
+    setEmployerNote(application.employerNote || '');
     setInterview(interviewFields(application));
     setError('');
     setSuccess('');
@@ -126,6 +159,25 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
       setError(getErrorMessage(downloadError));
     } finally {
       setIsDownloading(false);
+    }
+  }
+
+  async function handleDownloadCandidatePdf(application) {
+    const candidate = application.applicant || {};
+    setPdfDownloadingId(application._id);
+    setError('');
+    setSuccess('');
+    try {
+      const { generateResumePdf } = await import('../../utils/generateResumePdf.js');
+      generateResumePdf({
+        ...candidate,
+        name: candidate.name || candidate.displayName
+      });
+      setSuccess(`${candidate.name || candidate.displayName || 'Candidate'}'s PDF resume downloaded.`);
+    } catch (generationError) {
+      setError(generationError.message || 'Unable to generate this candidate resume.');
+    } finally {
+      setPdfDownloadingId('');
     }
   }
 
@@ -159,6 +211,31 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
     }
   }
 
+  async function handleStatusUpdate(nextStatus) {
+    if (!selectedApplication) {
+      return;
+    }
+
+    setIsSaving(true);
+    setError('');
+    setSuccess('');
+    try {
+      const updated = await updateApplicationStatus(selectedApplication._id, {
+        status: nextStatus,
+        employerNote: employerNote.trim()
+      });
+      setApplications((current) => current.map((application) => (
+        application._id === updated._id ? { ...application, ...updated } : application
+      )));
+      setEmployerNote(updated.employerNote || '');
+      setSuccess(`Candidate status updated to ${labelFor(nextStatus)}.`);
+    } catch (saveError) {
+      setError(getErrorMessage(saveError));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   async function handleSave(event) {
     event.preventDefault();
     if (!selectedApplication) {
@@ -172,19 +249,12 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
       || interview.instructions
       || interview.status !== 'scheduled'
     );
-    if (status === 'interview' && (!interview.date || !interview.time || !interview.type)) {
-      setError('Add an interview date, time, and type before setting this status.');
-      return;
-    }
     if (hasInterviewInput && (!interview.date || !interview.time || !interview.type)) {
       setError('Complete the interview date, time, and type.');
       return;
     }
 
     const updates = { recruiterNotes: notes };
-    if (status && status !== selectedApplication.status) {
-      updates.status = status;
-    }
     if (hasInterviewInput) {
       updates.interview = interview;
     }
@@ -206,6 +276,9 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
   }
 
   const applicant = selectedApplication?.applicant || {};
+  const applicantLinks = APPLICANT_PROFILE_LINKS
+    .map(({ name, label }) => ({ label, url: getExternalUrl(applicant[name]) }))
+    .filter(({ url }) => url);
 
   useEffect(() => () => {
     if (resumePreview) {
@@ -239,15 +312,24 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
           <div className="employer-applicant-layout">
             <nav className="employer-applicant-list" aria-label="Applicants">
               {applications.map((application) => (
-                <button
-                  className={`employer-applicant-option${application._id === selectedId ? ' is-selected' : ''}`}
-                  type="button"
-                  key={application._id}
-                  onClick={() => selectApplication(application)}
-                >
-                  <strong>{application.applicant?.name || application.applicant?.displayName || 'Candidate'}</strong>
-                  <span>{labelFor(application.status)}</span>
-                </button>
+                <div className="employer-applicant-entry" key={application._id}>
+                  <button
+                    className={`employer-applicant-option${application._id === selectedId ? ' is-selected' : ''}`}
+                    type="button"
+                    onClick={() => selectApplication(application)}
+                  >
+                    <strong>{application.applicant?.name || application.applicant?.displayName || 'Candidate'}</strong>
+                    <span>{labelFor(application.status)}</span>
+                  </button>
+                  <button
+                    className="employer-secondary-button employer-applicant-pdf-button"
+                    type="button"
+                    onClick={() => handleDownloadCandidatePdf(application)}
+                    disabled={Boolean(pdfDownloadingId)}
+                  >
+                    {pdfDownloadingId === application._id ? 'Generating PDF...' : 'Download Candidate CV (PDF)'}
+                  </button>
+                </div>
               ))}
             </nav>
 
@@ -282,25 +364,63 @@ export default function ApplicantReviewDrawer({ job, onClose }) {
                   </div>
                 </dl>
 
+                {applicantLinks.length > 0 && (
+                  <section className="employer-candidate-extra" aria-labelledby="candidate-links-heading">
+                    <h4 id="candidate-links-heading">Links &amp; portfolio</h4>
+                    <div className="employer-candidate-link-list">
+                      {applicantLinks.map(({ label, url }) => (
+                        <a
+                          className="employer-candidate-link"
+                          href={url}
+                          key={label}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {label}
+                        </a>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                {applicant.furtherInfo && (
+                  <section className="employer-candidate-extra employer-candidate-bio">
+                    <h4>Further Information</h4>
+                    <p>{applicant.furtherInfo}</p>
+                  </section>
+                )}
+
                 <section className="employer-cover-letter">
                   <h3>Cover letter</h3>
                   <p>{selectedApplication.coverLetter || 'No cover letter was provided.'}</p>
                 </section>
 
                 <form className="employer-review-form" onSubmit={handleSave}>
-                  <label>
-                    Hiring status
-                    <select value={status} onChange={(event) => setStatus(event.target.value)}>
-                      {!EMPLOYER_STATUSES.includes(selectedApplication.status) && (
-                        <option value={selectedApplication.status} disabled>
-                          {labelFor(selectedApplication.status)}
-                        </option>
-                      )}
-                      {EMPLOYER_STATUSES.map((value) => (
-                        <option value={value} key={value}>{labelFor(value)}</option>
+                  <section className="employer-status-update" aria-labelledby="application-status-heading">
+                    <h3 id="application-status-heading">Application status</h3>
+                    <p>Current status: <strong>{labelFor(selectedApplication.status || 'pending')}</strong></p>
+                    <label>
+                      Note for candidate
+                      <textarea
+                        value={employerNote}
+                        onChange={(event) => setEmployerNote(event.target.value)}
+                        rows={3}
+                        maxLength={500}
+                      />
+                    </label>
+                    <div className="employer-status-actions">
+                      {APPLICATION_STATUS_ACTIONS.map(({ status, label }) => (
+                        <button
+                          className="employer-secondary-button"
+                          type="button"
+                          key={status}
+                          onClick={() => handleStatusUpdate(status)}
+                          disabled={isSaving}
+                        >
+                          {isSaving ? 'Saving...' : label}
+                        </button>
                       ))}
-                    </select>
-                  </label>
+                    </div>
+                  </section>
                   <label>
                     Private recruiter notes
                     <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={4} maxLength={5000} />

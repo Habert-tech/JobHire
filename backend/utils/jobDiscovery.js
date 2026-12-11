@@ -267,7 +267,9 @@ function parseJobSearchQuery(query = {}) {
 module.exports = {
     buildDuplicateQuery,
     buildJobSearchFilter,
+    escapeRegex,
     getApplicationMethod,
     getJobSort,
-    parseJobSearchQuery
+    parseJobSearchQuery,
+    publicJobConditions
 };

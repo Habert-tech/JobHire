@@ -13,6 +13,12 @@ const EMPLOYER_PUBLICATION_STATUSES = ['draft', 'pending', 'published', 'closed'
 const LEGACY_JOB_TYPE = Object.freeze(Object.fromEntries(
   EMPLOYMENT_TYPES.map(({ value, label }) => [value, label])
 ));
+const COMPANY_LINK_FIELDS = [
+  { name: 'companyWebsite', label: 'Company Website', placeholder: 'https://company.example' },
+  { name: 'companyLinkedin', label: 'Company LinkedIn', placeholder: 'https://linkedin.com/company/company-name' },
+  { name: 'companyInstagram', label: 'Company Instagram', placeholder: 'https://instagram.com/company-name' },
+  { name: 'companyTiktok', label: 'Company TikTok', placeholder: 'https://tiktok.com/@company-name' }
+];
 
 function splitLocations(value) {
   return value.split(',').map((item) => item.trim()).filter(Boolean);
@@ -68,6 +74,11 @@ function createFormData(initialData) {
     externalId: initialData.externalId || '',
     originalSourceUrl: initialData.originalSourceUrl || '',
     applicationUrl: initialData.applicationUrl || '',
+    companyWebsite: initialData.companyWebsite || '',
+    companyLinkedin: initialData.companyLinkedin || '',
+    companyInstagram: initialData.companyInstagram || '',
+    companyTiktok: initialData.companyTiktok || '',
+    applicationInstructions: initialData.applicationInstructions || '',
     category: initialData.category || '',
     publicationStatus,
     requirements: Array.isArray(initialData.requirements)
@@ -543,6 +554,53 @@ export default function JobForm({ initialData = {}, onSubmit, isSubmitting = fal
             Extract skills with AI
           </button>
         </div>
+
+        <section className="job-form-section job-form-description" aria-labelledby={`${id}-company-links-heading`}>
+          <h3 id={`${id}-company-links-heading`}>Company Links &amp; Socials <span>(Optional)</span></h3>
+          <div className="job-form-link-grid">
+            {COMPANY_LINK_FIELDS.map(({ name, label, placeholder }) => (
+              <div className="job-form-field" key={name}>
+                <label htmlFor={`${id}-${name}`}>{label}</label>
+                <input
+                  id={`${id}-${name}`}
+                  name={name}
+                  type="text"
+                  inputMode="url"
+                  value={formData[name]}
+                  onChange={handleChange}
+                  placeholder={placeholder}
+                  aria-invalid={Boolean(errors[name])}
+                  aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
+                />
+                {renderError(name)}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="job-form-section job-form-description" aria-labelledby={`${id}-application-instructions-heading`}>
+          <h3 id={`${id}-application-instructions-heading`}>Further Information / Application Instructions</h3>
+          <div className="job-form-field">
+            <label htmlFor={`${id}-applicationInstructions`}>Instructions for candidates</label>
+            <textarea
+              id={`${id}-applicationInstructions`}
+              name="applicationInstructions"
+              value={formData.applicationInstructions}
+              onChange={handleChange}
+              rows={4}
+              maxLength={1500}
+              placeholder="Share interview stages, required documents, or work-culture notes."
+              aria-invalid={Boolean(errors.applicationInstructions)}
+              aria-describedby={errors.applicationInstructions
+                ? `${id}-applicationInstructions-error`
+                : undefined}
+            />
+            <span className="job-form-character-counter">
+              {formData.applicationInstructions.length}/1500 characters
+            </span>
+            {renderError('applicationInstructions')}
+          </div>
+        </section>
       </div>
 
       {aiError && <p className="job-form-ai-error" role="alert">{aiError}</p>}

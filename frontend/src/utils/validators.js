@@ -9,6 +9,12 @@ const REQUIRED_JOB_FIELDS = {
   location: 'Location',
   description: 'Description'
 };
+const OPTIONAL_JOB_URL_FIELDS = [
+  'companyWebsite',
+  'companyLinkedin',
+  'companyInstagram',
+  'companyTiktok'
+];
 
 function isBlank(value) {
   return typeof value !== 'string' || value.trim() === '';
@@ -49,6 +55,32 @@ export function validateRegisterForm(data = {}) {
   return errors;
 }
 
+export function validatePasswordResetForm(data = {}) {
+  const { otp, newPassword, confirmPassword } = data && typeof data === 'object' ? data : {};
+  const errors = {};
+  const password = typeof newPassword === 'string' ? newPassword : '';
+  const passwordBytes = new TextEncoder().encode(password).length;
+
+  if (typeof otp !== 'string' || !/^\d{6}$/.test(otp.trim())) {
+    errors.otp = 'Enter the 6-digit password reset code.';
+  }
+  if (
+    password.length < 8
+    || passwordBytes > 72
+    || !/[a-z]/.test(password)
+    || !/[A-Z]/.test(password)
+    || !/\d/.test(password)
+    || !/[^A-Za-z0-9]/.test(password)
+  ) {
+    errors.newPassword = 'Use 8-72 bytes with uppercase and lowercase letters, a number, and a symbol.';
+  }
+  if (typeof confirmPassword !== 'string' || confirmPassword !== password) {
+    errors.confirmPassword = 'Passwords do not match.';
+  }
+
+  return errors;
+}
+
 export function validateJobForm(data = {}) {
   const values = data && typeof data === 'object' ? data : {};
   const errors = {};
@@ -77,6 +109,20 @@ export function validateJobForm(data = {}) {
   }
   if (values.workMode && !WORK_MODES.includes(values.workMode)) {
     errors.workMode = 'Select a valid work mode.';
+  }
+  for (const field of OPTIONAL_JOB_URL_FIELDS) {
+    if (!isOptionalHttpUrl(values[field])) {
+      errors[field] = 'Enter a valid HTTP or HTTPS URL.';
+    }
+  }
+  if (
+    values.applicationInstructions !== undefined
+    && (
+      typeof values.applicationInstructions !== 'string'
+      || values.applicationInstructions.trim().length > 1500
+    )
+  ) {
+    errors.applicationInstructions = 'Application instructions must be 1500 characters or fewer.';
   }
   if (values.currency && !/^[a-z]{3}$/i.test(values.currency.trim())) {
     errors.currency = 'Use a three-letter currency code, such as KES or USD.';
@@ -140,6 +186,41 @@ function isHttpUrl(value) {
   try {
     const url = new URL(value.trim());
     return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function isOptionalHttpUrl(value) {
+  if (value === undefined || value === null || value === '') {
+    return true;
+  }
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return true;
+  }
+  if (/^[/?#]/.test(trimmed)) {
+    return false;
+  }
+
+  const protocolMatch = trimmed.match(/^([a-z][a-z\d+.-]*):/i);
+  const isHostWithPort = /^[a-z\d.-]+:\d+(?:[/?#]|$)/i.test(trimmed)
+    && trimmed.slice(0, trimmed.indexOf(':')).includes('.');
+  const hasHttpProtocol = /^https?:\/\//i.test(trimmed);
+  if (protocolMatch && !isHostWithPort && !hasHttpProtocol) {
+    return false;
+  }
+
+  const candidate = hasHttpProtocol ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(candidate);
+    return ['http:', 'https:'].includes(url.protocol)
+      && Boolean(url.hostname)
+      && url.toString().length <= 2048;
   } catch {
     return false;
   }

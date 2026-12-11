@@ -1,0 +1,195 @@
+.employer-upgrade-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 22px;
+  background: rgb(17 31 24 / 58%);
+}
+
+.employer-upgrade-modal {
+  width: min(100%, 460px);
+  padding: 26px;
+  border: 1px solid #e4ebe7;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(11 39 26 / 24%);
+  color: #17211d;
+}
+
+.employer-upgrade-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.employer-upgrade-eyebrow {
+  margin: 0 0 7px;
+  color: #08744f;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.employer-upgrade-header h2 {
+  margin: 0;
+  font-size: 1.28rem;
+  letter-spacing: -0.035em;
+}
+
+.employer-upgrade-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: #f0f5f2;
+  color: #43534a;
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.employer-upgrade-form {
+  display: grid;
+  gap: 10px;
+}
+
+.employer-upgrade-form label {
+  margin-top: 5px;
+  color: #34443b;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.employer-upgrade-form input,
+.employer-upgrade-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #dce5df;
+  border-radius: 9px;
+  background: #fff;
+  color: #203128;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.employer-upgrade-form input:focus,
+.employer-upgrade-form select:focus {
+  border-color: #16835d;
+  outline: 3px solid rgb(22 131 93 / 14%);
+}
+
+.employer-upgrade-hint {
+  margin: 0;
+  color: #77837c;
+  font-size: 0.76rem;
+}
+
+.employer-upgrade-error {
+  margin: 3px 0;
+  color: #b42318;
+  font-size: 0.82rem;
+}
+
+.employer-upgrade-submit {
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #08744f;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.employer-upgrade-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.employer-upgrade-waiting,
+.employer-upgrade-confirmation {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px 4px 4px;
+  text-align: center;
+}
+
+.employer-upgrade-waiting h3 {
+  margin: 4px 0 0;
+}
+
+.employer-upgrade-waiting p,
+.employer-upgrade-confirmation p {
+  margin: 0;
+  color: #66746b;
+  line-height: 1.55;
+}
+
+.employer-upgrade-spinner {
+  width: 38px;
+  height: 38px;
+  border: 4px solid #dcefe5;
+  border-top-color: #08744f;
+  border-radius: 50%;
+  animation: employer-upgrade-spin 850ms linear infinite;
+}
+
+.employer-upgrade-confirmation-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #dff5e8;
+  color: #08744f;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.employer-upgrade-confirmation-badge {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #e4f6eb;
+  color: #08744f;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.employer-upgrade-receipt {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f4f8f5;
+  color: #34443b !important;
+  font-size: 0.84rem;
+}
+
+.employer-upgrade-receipt strong {
+  color: #08744f;
+}
+
+.employer-upgrade-confirmation .employer-upgrade-submit {
+  width: 100%;
+}
+
+@keyframes employer-upgrade-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 520px) {
+  .employer-upgrade-modal {
+    padding: 20px;
+  }
+}

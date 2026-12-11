@@ -51,7 +51,7 @@ async function protect(req, res, next) {
 
 function authorizeRoles(...roles) {
     const allowedRoles = roles.map((role) => (
-        typeof role === 'string' ? role.trim().toLowerCase() : ''
+        Staff.normalizeRole(role)
     ));
 
     if (!allowedRoles.length || allowedRoles.some((role) => !role)) {
@@ -70,7 +70,7 @@ function authorizeRoles(...roles) {
                 return res.status(401).json({ message: 'Unauthorized' });
             }
 
-            const role = typeof user.role === 'string' ? user.role.trim().toLowerCase() : '';
+            const role = Staff.normalizeRole(user.role);
             if (!allowedRoles.includes(role)) {
                 return res.status(403).json({ message: 'Forbidden: Insufficient role' });
             }

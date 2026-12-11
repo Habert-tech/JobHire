@@ -10,12 +10,11 @@ import Login from "./auth/Login";
 import Register from "./auth/Register";
 // eslint-disable-next-line no-unused-vars -- OtpVerification is referenced in JSX.
 import OtpVerification from "./auth/OtpVerification";
+// eslint-disable-next-line no-unused-vars -- ForgotPassword is referenced in JSX.
+import ForgotPassword from "./auth/ForgotPassword";
 // eslint-disable-next-line no-unused-vars -- AuthSuccess is referenced in JSX.
 import AuthSuccess from "./auth/AuthSuccess";
 
-// 1. Import your PaymentForm page (adjust path if it's in components instead of pages)
-// eslint-disable-next-line no-unused-vars -- PaymentForm is referenced in JSX.
-import PaymentForm from "./pages/PaymentForm"; 
 // eslint-disable-next-line no-unused-vars -- HomePage is rendered as a route element.
 import HomePage from "./pages/HomePage";
 // eslint-disable-next-line no-unused-vars -- JobsPage is referenced in JSX.
@@ -43,7 +42,7 @@ export default function App() {
         <Route
           path="/my-applications"
           element={(
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["jobseeker"]}>
               <MyApplicationsPage />
             </ProtectedRoute>
           )}
@@ -51,7 +50,7 @@ export default function App() {
         <Route
           path="/candidate/profile"
           element={(
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["jobseeker"]}>
               <CandidateProfilePage />
             </ProtectedRoute>
           )}
@@ -60,7 +59,7 @@ export default function App() {
         <Route
           path="/dashboard"
           element={(
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["jobseeker", "employer"]}>
               <StaffDashboardPage />
             </ProtectedRoute>
           )}
@@ -78,10 +77,9 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-otp" element={<OtpVerification />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
 
-        {/* 2. Add the Payment Route here */}
-        <Route path="/payment" element={<PaymentForm />} />
       </Routes>
     </BrowserRouter>
   );

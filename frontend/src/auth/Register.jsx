@@ -12,7 +12,12 @@ export default function Register() {
   const { register } = useAuth();
   const id = useId();
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'jobseeker'
+  });
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,7 +43,8 @@ export default function Register() {
       await register({
         name: formData.name.trim(),
         email: formData.email.trim(),
-        password: formData.password
+        password: formData.password,
+        role: formData.role
       });
       navigate('/verify-otp', { state: { email: formData.email.trim() } });
     } catch (requestError) {
@@ -93,6 +99,19 @@ export default function Register() {
               {fieldErrors.email}
             </span>
           )}
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor={`${id}-role`}>Account type</label>
+          <select
+            id={`${id}-role`}
+            name="role"
+            value={formData.role}
+            onChange={handleChange}
+          >
+            <option value="jobseeker">Job seeker</option>
+            <option value="employer">Employer / recruiter</option>
+          </select>
         </div>
 
         <div className="auth-field">

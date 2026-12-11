@@ -48,3 +48,11 @@ export async function updateEmployerApplication(applicationId, updates) {
   );
   return response.data;
 }
+
+export async function updateApplicationStatus(applicationId, updates) {
+  const response = await axiosInstance.patch(
+    `/applications/${encodeURIComponent(applicationId)}/status`,
+    updates
+  );
+  return response.data;
+}

@@ -2,6 +2,8 @@ require('dotenv').config();
 
 const mongoose = require('mongoose');
 const Job = require('./models/Job');
+require('./models/Organization');
+require('./models/Staff');
 const { getApplicationMethod } = require('./utils/jobDiscovery');
 const { getPublicationStatus, getVerificationStatus, isPublicJob } = require('./utils/jobLifecycle');
 const { getEmbedding } = require('./ai/services/embeddingService');

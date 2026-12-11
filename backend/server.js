@@ -1,3 +1,6 @@
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '1.1.1.1']);
+
 require('dotenv').config({ path: require('path').resolve(__dirname, '.env') });
 const { validateProductionEnv } = require('./config/validateProductionEnv');
 validateProductionEnv(process.env);
@@ -42,16 +45,17 @@ if (!sessionSecret) {
     throw new Error('SESSION_SECRET must be configured in production');
 }
 
-// --- CRITICAL FIX FOR NGROK ---
-// Tells Express to trust the Ngrok proxy so it allows 'secure: true' cookies to be sent over the tunnel.
-app.set('trust proxy', 1);
+app.set('trust proxy', isProduction ? 1 : false);
 
 // --- Middleware ---
 app.use(helmet());
 
 // Strict CORS configuration to allow Session ID cookies to pass between React and Express
-const allowedOrigins = [process.env.CLIENT_URL || process.env.FRONTEND_URL];
-if (process.env.NODE_ENV !== 'production') {
+const allowedOrigins = [...new Set([
+    process.env.CLIENT_URL,
+    process.env.FRONTEND_URL
+].filter(Boolean).map(origin => origin.replace(/\/+$/, '')))];
+if (!isProduction) {
     allowedOrigins.push('http://localhost:5173', 'http://localhost:5000');
 }
 app.use(cors({
@@ -207,9 +211,9 @@ app.use(notFound);
 app.use(errorHandler);
 
 // --- Server Initialization ---
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 const MODE = process.env.NODE_ENV || 'development';
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`[Server] Listening at http://localhost:${PORT} (${MODE} mode)`);
 });

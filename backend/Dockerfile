@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim
+FROM node:20-bookworm-slim
 
 ENV NODE_ENV=production \
     PORT=5000 \

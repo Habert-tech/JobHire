@@ -76,6 +76,12 @@ function printFinalDiagnosis({
     sanitizedCount,
     finalSourceCount
 }) {
+    if (sampleEmbeddingLength !== null && queryEmbeddingLength !== sampleEmbeddingLength) {
+        console.log(
+            `Embedding dimension note: sample stored ${sampleEmbeddingLength}, query ${queryEmbeddingLength}.`
+        );
+    }
+
     if (documentCount === 0) {
         console.log('FINAL: Zero results start at the knowledge collection; it contains no documents.');
     } else if (unfiltered.error) {
@@ -92,12 +98,6 @@ function printFinalDiagnosis({
         console.log('FINAL: Live job/resource validation reduces results to zero.');
     } else {
         console.log('FINAL: No retrieval stage returns zero results for this question.');
-    }
-
-    if (sampleEmbeddingLength !== null && queryEmbeddingLength !== sampleEmbeddingLength) {
-        console.log(
-            `Embedding dimension note: sample stored ${sampleEmbeddingLength}, query ${queryEmbeddingLength}.`
-        );
     }
 }
 

@@ -491,7 +491,7 @@ async function seedJobHire() {
                 resumeUrl: 'https://example.com/seed-resumes/amina-kamau.pdf',
                 resumeStorageKey: 'seed/resumes/amina-kamau.pdf',
                 coverLetter: 'I am interested in building dependable services and would welcome the opportunity to contribute my backend experience.',
-                status: 'submitted',
+                status: 'pending',
                 createdAt: SEED_TIMESTAMP,
                 updatedAt: SEED_TIMESTAMP
             },
@@ -502,7 +502,7 @@ async function seedJobHire() {
                 resumeUrl: 'https://example.com/seed-resumes/daniel-okello.pdf',
                 resumeStorageKey: 'seed/resumes/daniel-okello.pdf',
                 coverLetter: 'My product design work focuses on accessible experiences and close collaboration with engineering teams.',
-                status: 'under_review',
+                status: 'shortlisted',
                 createdAt: SEED_TIMESTAMP,
                 updatedAt: SEED_TIMESTAMP
             },

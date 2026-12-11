@@ -15,7 +15,7 @@ const {
     getJobSort,
     parseJobSearchQuery
 } = require('../utils/jobDiscovery');
-const { isHttpUrl } = require('../utils/urlValidation');
+const { isHttpUrl, normalizeOptionalHttpUrl } = require('../utils/urlValidation');
 
 const EMPLOYER_PUBLICATION_STATUSES = Object.freeze(['draft', 'pending', 'published', 'closed']);
 const APPLICATION_METHODS = Object.freeze(['internal', 'external']);
@@ -75,7 +75,19 @@ const JOB_EDITABLE_FIELDS = [
     'sourceName',
     'externalId',
     'originalSourceUrl',
-    'applicationUrl'
+    'applicationUrl',
+    'companyWebsite',
+    'companyLinkedin',
+    'companyInstagram',
+    'companyTiktok',
+    'applicationInstructions'
+];
+
+const COMPANY_URL_FIELDS = [
+    'companyWebsite',
+    'companyLinkedin',
+    'companyInstagram',
+    'companyTiktok'
 ];
 
 function isAdmin(user) {
@@ -96,6 +108,34 @@ function pickJobFields(body, admin) {
             .filter((field) => Object.hasOwn(body, field))
             .map((field) => [field, body[field]])
     );
+}
+
+function normalizeCompanyFields(updates, body) {
+    for (const field of COMPANY_URL_FIELDS) {
+        if (!Object.hasOwn(body || {}, field)) {
+            continue;
+        }
+        if (typeof body[field] !== 'string') {
+            return `${field} must be a valid HTTP or HTTPS URL`;
+        }
+
+        const normalizedUrl = normalizeOptionalHttpUrl(body[field]);
+        if (normalizedUrl === null || normalizedUrl.length > 2048) {
+            return `${field} must be a valid HTTP or HTTPS URL`;
+        }
+        updates[field] = normalizedUrl;
+    }
+
+    if (Object.hasOwn(body || {}, 'applicationInstructions')) {
+        if (
+            typeof body.applicationInstructions !== 'string'
+            || body.applicationInstructions.trim().length > 1500
+        ) {
+            return 'Application instructions must be 1500 characters or fewer';
+        }
+        updates.applicationInstructions = body.applicationInstructions.trim();
+    }
+    return null;
 }
 
 function getRequestedPublicationStatus(body) {
@@ -334,6 +374,10 @@ async function createJob(req, res, next) {
     try {
         const admin = isAdmin(req.user);
         const updates = pickJobFields(req.body, admin);
+        const companyFieldsError = normalizeCompanyFields(updates, req.body);
+        if (companyFieldsError) {
+            return res.status(400).json({ message: companyFieldsError });
+        }
         const applicationError = normalizeApplicationFields(updates, req.body, null, true);
         if (applicationError) {
             return res.status(400).json({ message: applicationError });
@@ -436,6 +480,10 @@ async function updateJob(req, res, next) {
             return jobNotFound(res, next);
         }
 
+        const companyFieldsError = normalizeCompanyFields(updates, req.body);
+        if (companyFieldsError) {
+            return res.status(400).json({ message: companyFieldsError });
+        }
         const applicationError = normalizeApplicationFields(updates, req.body, currentJob, false);
         if (applicationError) {
             return res.status(400).json({ message: applicationError });

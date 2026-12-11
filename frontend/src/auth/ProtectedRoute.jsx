@@ -1,6 +1,7 @@
 // eslint-disable-next-line no-unused-vars -- Navigate is referenced in JSX.
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
+import { getRoleRedirect, normalizeRole } from './roles';
 
 export default function ProtectedRoute({ children, allowedRoles }) {
   const { isAuthenticated, loading, user } = useAuth();
@@ -14,8 +15,10 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    return <div role="alert">You do not have permission to view this page.</div>;
+  const role = normalizeRole(user?.role);
+  const normalizedAllowedRoles = allowedRoles?.map(normalizeRole);
+  if (normalizedAllowedRoles && !normalizedAllowedRoles.includes(role)) {
+    return <Navigate to={getRoleRedirect(role)} replace state={{ from: location }} />;
   }
 
   return children;

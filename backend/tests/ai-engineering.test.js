@@ -8,6 +8,7 @@ process.env.JWT_SECRET = 'ai-engineering-test-secret';
 
 const AIUsageLog = require('../models/AIUsageLog');
 const Job = require('../models/Job');
+const Organization = require('../models/Organization');
 const aiRoutes = require('../routes/aiRoutes');
 const { errorHandler } = require('../middleware/errorMiddleware');
 const { evaluateStructuredOutput } = require('../ai/evaluators/outputEvaluator');
@@ -305,6 +306,104 @@ test('/api/chat logs the failing retrieval stage and HTTP status', async () => {
         else process.env.GEMINI_API_KEY = previousGeminiKey;
         mongoose.connection.readyState = previousReadyState;
         console.error = originalConsoleError;
+    }
+});
+
+test('/api/chat logs retrieval stats only in development and includes provider HTTP status on generation failure', async () => {
+    const knowledgeBase = require('../ai/rag/knowledgeBase');
+    const llmService = require('../ai/services/llmService');
+    const { AIServiceError } = require('../ai/services/providerClient');
+    const controllerPath = require.resolve('../controllers/aiController');
+    const cachedController = require.cache[controllerPath];
+    const originalRetrieveContext = knowledgeBase.retrieveContext;
+    const originalGetLLMConfig = llmService.getLLMConfig;
+    const originalGenerateStructuredResponse = llmService.generateStructuredResponse;
+    const originalJobFind = Job.find;
+    const originalOrganizationDistinct = Organization.distinct;
+    const originalConsoleInfo = console.info;
+    const originalConsoleError = console.error;
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousReadyState = mongoose.connection.readyState;
+    const infoEntries = [];
+
+    knowledgeBase.retrieveContext = async () => [{
+        id: 'resume-basics',
+        type: 'resource',
+        title: 'Resume preparation basics',
+        content: 'Use clear contact details and concise experience bullets.',
+        score: 0.87
+    }];
+    llmService.getLLMConfig = () => ({});
+    llmService.generateStructuredResponse = async () => {
+        throw new AIServiceError(
+            'The AI provider could not complete the request.',
+            502,
+            'AI_PROVIDER_ERROR',
+            { statusCode: 401, errorCode: 'invalid_api_key' }
+        );
+    };
+    delete require.cache[controllerPath];
+    const { chat } = require('../controllers/aiController');
+    console.info = (...args) => infoEntries.push(args);
+    console.error = () => {};
+
+    async function requestChat() {
+        const response = {
+            statusCode: 200,
+            body: null,
+            status(statusCode) {
+                this.statusCode = statusCode;
+                return this;
+            },
+            json(body) {
+                this.body = body;
+                return this;
+            }
+        };
+        await chat({ body: { question: 'Find career resources' } }, response, (error) => {
+            throw error;
+        });
+        return response;
+    }
+
+    try {
+        process.env.NODE_ENV = 'development';
+        mongoose.connection.readyState = 1;
+        Organization.distinct = async () => [];
+        Job.find = () => ({
+            populate() { return this; },
+            sort() { return this; },
+            limit() { return this; },
+            then(resolve, reject) { return Promise.resolve([]).then(resolve, reject); }
+        });
+        const developmentResponse = await requestChat();
+        assert.equal(developmentResponse.statusCode, 502);
+        assert.deepEqual(developmentResponse.body, {
+            message: 'AI answer generation failed.',
+            code: 'AI_PROVIDER_ERROR',
+            providerHttpStatus: 401
+        });
+        assert.deepEqual(infoEntries, [[
+            '[AI Chat Retrieval]',
+            { retrievedChunks: 6, topScore: 0.87 }
+        ]]);
+
+        process.env.NODE_ENV = 'test';
+        await requestChat();
+        assert.equal(infoEntries.length, 1);
+    } finally {
+        knowledgeBase.retrieveContext = originalRetrieveContext;
+        llmService.getLLMConfig = originalGetLLMConfig;
+        llmService.generateStructuredResponse = originalGenerateStructuredResponse;
+        Job.find = originalJobFind;
+        Organization.distinct = originalOrganizationDistinct;
+        console.info = originalConsoleInfo;
+        console.error = originalConsoleError;
+        if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = previousNodeEnv;
+        mongoose.connection.readyState = previousReadyState;
+        delete require.cache[controllerPath];
+        if (cachedController) require.cache[controllerPath] = cachedController;
     }
 });
 

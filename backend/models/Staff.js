@@ -6,6 +6,17 @@ const STAFF_ROLES = Object.freeze({
     ADMIN: 'admin'
 });
 
+function normalizeRole(role) {
+    const normalizedRole = typeof role === 'string' ? role.trim().toLowerCase() : '';
+    if (normalizedRole === 'student' || normalizedRole === 'candidate') {
+        return STAFF_ROLES.JOBSEEKER;
+    }
+    if (normalizedRole === 'recruiter') {
+        return STAFF_ROLES.EMPLOYER;
+    }
+    return normalizedRole;
+}
+
 const staffSchema = new mongoose.Schema({
     email: {
         type: String,
@@ -42,7 +53,7 @@ const staffSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        default: 'student',
+        default: STAFF_ROLES.JOBSEEKER,
         trim: true
     },
     accountStatus: {
@@ -81,6 +92,37 @@ const staffSchema = new mongoose.Schema({
         enum: ['any', 'remote', 'hybrid', 'on-site'],
         default: 'any'
     },
+    linkedinUrl: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    portfolioUrl: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    tiktokUrl: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    instagramUrl: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    youtubeUrl: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    furtherInfo: {
+        type: String,
+        trim: true,
+        maxlength: 1000,
+        default: ''
+    },
     savedJobs: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Job'
@@ -97,12 +139,27 @@ const staffSchema = new mongoose.Schema({
         type: Date,
         default: null
     },
+    resetPasswordOtp: {
+        type: String,
+        default: null,
+        select: false
+    },
+    resetPasswordOtpExpires: {
+        type: Date,
+        default: null,
+        select: false
+    },
     isVerified: {
+        type: Boolean,
+        default: false
+    },
+    isVerifiedEmployer: {
         type: Boolean,
         default: false
     }
 });
 
 staffSchema.statics.ROLES = STAFF_ROLES;
+staffSchema.statics.normalizeRole = normalizeRole;
 
 module.exports = mongoose.model('Staff', staffSchema);

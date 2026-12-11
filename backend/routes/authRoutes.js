@@ -1,6 +1,7 @@
 const express = require('express');
 const passport = require('passport');
 const authController = require('../controllers/authController');
+const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 const frontendUrl = (
@@ -69,6 +70,13 @@ router.get('/facebook/error', (req, res) => {
 });
 router.get('/session', authController.getSession);
 router.get('/status', authController.getSession);
+router.post('/login', authController.login);
+router.post('/register', authController.register);
+router.post('/verify-otp', authController.verifyOtp);
+router.post('/forgot-password', authController.forgotPassword);
+router.post('/reset-password', authController.resetPassword);
+router.get('/me', protect, authController.getCurrentUser);
+router.post('/employer-upgrade', protect, authController.upgradeToEmployer);
 router.post('/logout', authController.logout);
 
 module.exports = router;

@@ -16,6 +16,7 @@ export default function Login() {
   const searchParams = new URLSearchParams(location.search);
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState({});
+  const [successMessage, setSuccessMessage] = useState(location.state?.successMessage || '');
   const [error, setError] = useState(
     (searchParams.get('error') === 'facebook_failed'
       || searchParams.get('oauthError') === 'facebook')
@@ -28,6 +29,7 @@ export default function Login() {
     const { name, value } = event.target;
     setFormData((currentData) => ({ ...currentData, [name]: value }));
     setFieldErrors((currentErrors) => ({ ...currentErrors, [name]: '' }));
+    setSuccessMessage('');
     setError('');
   };
 
@@ -39,6 +41,7 @@ export default function Login() {
       return;
     }
 
+    setSuccessMessage('');
     setError('');
     setIsSubmitting(true);
     try {
@@ -57,6 +60,7 @@ export default function Login() {
       description="Sign in to continue to your JobHire account."
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        {successMessage && <div className="auth-success" role="status">{successMessage}</div>}
         {error && <div className="auth-error" role="alert">{error}</div>}
 
         <div className="auth-field">
@@ -95,6 +99,10 @@ export default function Login() {
               {fieldErrors.password}
             </span>
           )}
+        </div>
+
+        <div className="auth-forgot-link">
+          <Link className="auth-inline-link" to="/forgot-password">Forgot password?</Link>
         </div>
 
         <button className="auth-submit" type="submit" disabled={isSubmitting}>

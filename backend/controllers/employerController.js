@@ -15,16 +15,25 @@ const ORGANIZATION_FIELDS = [
     'industry'
 ];
 
-const EMPLOYER_APPLICATION_STATUSES = Object.freeze([
-    'under_review',
-    'shortlisted',
-    'interview',
-    'offered',
-    'hired',
-    'rejected'
-]);
+const EMPLOYER_APPLICATION_STATUSES = Application.STATUSES;
 
-const APPLICANT_PROFILE_FIELDS = 'name displayName email avatar headline skills phone location workModePreference';
+const APPLICANT_PROFILE_FIELDS = [
+    'name',
+    'displayName',
+    'email',
+    'avatar',
+    'headline',
+    'skills',
+    'phone',
+    'location',
+    'workModePreference',
+    'linkedinUrl',
+    'portfolioUrl',
+    'tiktokUrl',
+    'instagramUrl',
+    'youtubeUrl',
+    'furtherInfo'
+].join(' ');
 
 function getUserId(req) {
     return req.user?.id || req.user?._id || req.user?.sub;
@@ -135,7 +144,7 @@ async function getJobApplications(req, res, next) {
             return res.status(404).json({ message: 'Job not found' });
         }
 
-        const filter = { job: job._id };
+        const filter = { job: job._id, withdrawnAt: { $exists: false } };
         if (status) {
             filter.status = status;
         }

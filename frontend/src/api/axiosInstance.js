@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { getToken, removeToken } from '../utils/storage';
+import { API_BASE_URL } from './apiConfig';
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
     Accept: 'application/json',
@@ -11,6 +12,7 @@ const axiosInstance = axios.create({
 });
 
 axiosInstance.interceptors.request.use((config) => {
+  config.baseURL = API_BASE_URL;
   const token = getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

@@ -25,20 +25,22 @@ function getApplications(payload) {
 }
 
 const WITHDRAWABLE_STATUSES = new Set([
-  'submitted',
-  'under_review',
+  'pending',
   'shortlisted',
-  'interview',
-  'offered'
+  'interview'
 ]);
 
-function getApplicationStatus(status) {
-  const normalized = typeof status === 'string' ? status.trim().toLowerCase() : '';
+function getApplicationStatus(application) {
+  const normalized = application?.withdrawnAt
+    ? 'withdrawn'
+    : typeof application?.status === 'string'
+      ? application.status.trim().toLowerCase()
+      : '';
   return {
-    label: normalized.replaceAll('_', ' ') || 'submitted',
+    label: normalized.replaceAll('_', ' ') || 'pending',
     className: WITHDRAWABLE_STATUSES.has(normalized)
       ? `job-status--application-${normalized.replaceAll('_', '-')}`
-      : `job-status--application-${normalized || 'submitted'}`
+      : `job-status--application-${normalized || 'pending'}`
   };
 }
 
@@ -133,7 +135,7 @@ export default function MyApplicationsPage() {
               {applications.map((application, index) => {
                 const job = application.job || {};
                 const applicationId = application._id || application.id || index;
-                const status = getApplicationStatus(application.status);
+                const status = getApplicationStatus(application);
                 return (
                   <article className="job-card" key={applicationId}>
                     <div className="job-card-heading">
@@ -145,6 +147,11 @@ export default function MyApplicationsPage() {
                     <h2 className="job-card-title">
                       {job.title || application.jobTitle || 'Job application'}
                     </h2>
+                    {application.employerNote && (
+                      <p className="application-employer-note">
+                        <strong>Employer note:</strong> {application.employerNote}
+                      </p>
+                    )}
                     <p>Applied {formatDate(application.createdAt || application.appliedAt)}</p>
                     <div className="job-card-actions">
                       <button

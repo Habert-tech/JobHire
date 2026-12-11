@@ -27,6 +27,12 @@ const REPORT_REASONS = [
   ['incorrect_information', 'Incorrect information'],
   ['other', 'Other']
 ];
+const COMPANY_VERIFICATION_LINKS = [
+  { field: 'companyWebsite', label: 'Website' },
+  { field: 'companyLinkedin', label: 'LinkedIn' },
+  { field: 'companyInstagram', label: 'Instagram' },
+  { field: 'companyTiktok', label: 'TikTok' }
+];
 
 function isExternalJob(job) {
   return job?.applicationMethod === 'external'
@@ -214,6 +220,15 @@ export default function JobDetailsPage() {
     setActionError('');
   }
 
+  const companyLinks = job
+    ? COMPANY_VERIFICATION_LINKS
+      .map(({ field, label }) => ({ label, url: safeExternalUrl(job[field]) }))
+      .filter(({ url }) => url)
+    : [];
+  const applicationInstructions = typeof job?.applicationInstructions === 'string'
+    ? job.applicationInstructions.trim()
+    : '';
+
   return (
     <div className="home-page">
       <Navbar />
@@ -229,6 +244,21 @@ export default function JobDetailsPage() {
           ) : (
             <article className="job-card job-details-card">
               <p className="home-section-eyebrow">{job.company || 'Job opportunity'}</p>
+              {companyLinks.length > 0 && (
+                <div className="job-company-links" aria-label="Company verification links">
+                  {companyLinks.map(({ label, url }) => (
+                    <a
+                      className="job-company-link"
+                      href={url}
+                      key={label}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
+              )}
               <h1 className="job-card-title" id="job-details-title">{job.title || 'Untitled job'}</h1>
               <div className="job-details-badges">
                 <span className={`job-application-badge ${isExternalJob(job) ? 'is-external' : 'is-internal'}`}>
@@ -283,6 +313,12 @@ export default function JobDetailsPage() {
                 <h2>About the role</h2>
                 <p>{job.description || 'No description has been provided for this role yet.'}</p>
               </div>
+              {applicationInstructions && (
+                <aside className="job-application-instructions">
+                  <h2>Further Information &amp; Application Instructions</h2>
+                  <p>{applicationInstructions}</p>
+                </aside>
+              )}
               <div className="job-card-actions">
                 <Link className="job-card-link" to="/jobs">Back to jobs</Link>
                 {isBeforeOpening && (

@@ -1,14 +1,11 @@
 const mongoose = require('mongoose');
 
 const APPLICATION_STATUSES = Object.freeze([
-    'submitted',
-    'under_review',
+    'pending',
     'shortlisted',
     'interview',
-    'offered',
     'hired',
-    'rejected',
-    'withdrawn'
+    'rejected'
 ]);
 
 const INTERVIEW_TYPES = Object.freeze(['on-site', 'video', 'phone']);
@@ -77,7 +74,17 @@ const applicationSchema = new mongoose.Schema({
     status: {
         type: String,
         enum: APPLICATION_STATUSES,
-        default: 'submitted'
+        default: 'pending'
+    },
+    employerNote: {
+        type: String,
+        trim: true,
+        maxlength: 500,
+        default: ''
+    },
+    withdrawnAt: {
+        type: Date,
+        default: undefined
     },
     recruiterNotes: {
         type: String,

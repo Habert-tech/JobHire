@@ -33,6 +33,10 @@ test('role names are supported without rejecting legacy stored roles', async () 
     assert.equal(Staff.schema.path('role').enumValues.length, 0);
     await new Staff({ email: 'legacy@example.test', role: 'student' }).validate();
     await new Staff({ email: 'legacy@example.test', role: 'staff' }).validate();
+    assert.equal(new Staff({ email: 'new@example.test' }).role, Staff.ROLES.JOBSEEKER);
+    assert.equal(Staff.normalizeRole(' student '), Staff.ROLES.JOBSEEKER);
+    assert.equal(Staff.normalizeRole(' candidate '), Staff.ROLES.JOBSEEKER);
+    assert.equal(Staff.normalizeRole(' RECRUITER '), Staff.ROLES.EMPLOYER);
 });
 
 test('authorizeRoles checks the current database role, not a token role claim', async () => {
@@ -60,6 +64,28 @@ test('authorizeRoles checks the current database role, not a token role claim', 
 test('authorizeRoles loads and attaches the authorized legacy-independent account', async () => {
     const originalFindById = Staff.findById;
     const account = { _id: userId, role: 'employer' };
+    Staff.findById = async () => account;
+
+    try {
+        const req = { user: { id: userId } };
+        let nextCalled = false;
+
+        await authorizeRoles(Staff.ROLES.EMPLOYER)(
+            req,
+            createResponse(),
+            () => { nextCalled = true; }
+        );
+
+        assert.equal(nextCalled, true);
+        assert.equal(req.user, account);
+    } finally {
+        Staff.findById = originalFindById;
+    }
+});
+
+test('authorizeRoles accepts legacy recruiter accounts as employers', async () => {
+    const originalFindById = Staff.findById;
+    const account = { _id: userId, role: 'recruiter' };
     Staff.findById = async () => account;
 
     try {

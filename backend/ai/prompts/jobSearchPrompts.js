@@ -10,7 +10,7 @@ function buildJobSearchPrompt(question, sources) {
                 role: 'system',
                 content: buildSystemPrompt(
                     'guest',
-                    'Cite each factual job recommendation using only its supplied sourceId. Do not create job cards; the application renders cards from verified source records.'
+                    'Use only the supplied public job and career-resource sources for factual claims. Cite sourceIds for factual recommendations. Job cards are rendered separately from verified records. If the question is unrelated to job search or career guidance, politely explain the assistant scope instead of inventing an answer.'
                 )
             },
             {
