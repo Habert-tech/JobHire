@@ -52,9 +52,9 @@ app.use(helmet());
 
 // Strict CORS configuration to allow Session ID cookies to pass between React and Express
 const allowedOrigins = [...new Set([
-    process.env.CLIENT_URL,
+    ...(process.env.CLIENT_URL || '').split(','),
     process.env.FRONTEND_URL
-].filter(Boolean).map(origin => origin.replace(/\/+$/, '')))];
+].filter(Boolean).map(origin => origin.trim().replace(/\/+$/, '')).filter(Boolean))];
 if (!isProduction) {
     allowedOrigins.push('http://localhost:5173', 'http://localhost:5000');
 }
@@ -199,7 +199,11 @@ app.get('/auth/tiktok/callback', async(req, res) => {
 
 // Basic health check route
 app.get('/', (req, res) => {
-    res.status(200).json({ message: 'Arel Software System API is running...' });
+    res.status(200).json({ message: 'JobHire API is running...' });
+});
+
+app.get('/api/health', (req, res) => {
+    res.status(200).json({ success: true, status: 'ok' });
 });
 
 app.use('/api', (req, res) => {
