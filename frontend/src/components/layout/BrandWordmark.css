@@ -1,0 +1,30 @@
+.brand-wordmark {
+  color: inherit;
+  font-family: var(--heading);
+  font-style: italic;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.brand-wordmark-i {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-wordmark-dot {
+  position: absolute;
+  top: 0.03em;
+  left: 50%;
+  width: 0.42em;
+  height: 0.42em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #047857;
+}
+
+.navbar-brand:hover .brand-wordmark {
+  color: var(--accent);
+}

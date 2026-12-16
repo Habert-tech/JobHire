@@ -1,0 +1,72 @@
+.policy-page {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.policy-content {
+  width: min(820px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: clamp(44px, 7vw, 80px) 0;
+  text-align: left;
+}
+
+.policy-content > .home-section-eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+
+.policy-content h1 {
+  margin: 0 0 12px;
+  color: var(--text-h);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.policy-updated {
+  margin-bottom: 32px;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.policy-intro {
+  margin-bottom: 32px;
+  color: var(--text-h);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.policy-section {
+  margin-top: 26px;
+}
+
+.policy-section h2 {
+  margin-bottom: 8px;
+  color: var(--text-h);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.policy-section p,
+.policy-section li {
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.policy-section ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-left: 22px;
+}
+
+.policy-section a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .policy-content {
+    width: calc(100% - 36px);
+  }
+}

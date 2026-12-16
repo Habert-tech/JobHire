@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import { normalizeRole } from '../../auth/roles';
+// eslint-disable-next-line no-unused-vars -- BrandWordmark is rendered in JSX.
+import BrandWordmark from './BrandWordmark';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -26,9 +28,9 @@ export default function Navbar() {
   return (
     <header className="site-navbar">
       <div className="navbar-inner">
-        <Link className="navbar-brand" to="/" onClick={closeMenu}>
+        <Link className="navbar-brand" to="/" onClick={closeMenu} aria-label="JobHire home">
           <img className="navbar-brand-icon" src="/jh-icon.png" alt="JobHire logo" />
-          JobHire
+          <BrandWordmark />
         </Link>
 
         <button

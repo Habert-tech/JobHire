@@ -1,7 +1,9 @@
 // eslint-disable-next-line no-unused-vars -- Router components are referenced in JSX.
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars -- ProtectedRoute is referenced in JSX.
 import ProtectedRoute from "./auth/ProtectedRoute";
+// eslint-disable-next-line no-unused-vars -- Footer is rendered in JSX.
+import Footer from "./components/layout/Footer";
 
 // Auth imports
 // eslint-disable-next-line no-unused-vars -- Login is referenced in JSX.
@@ -27,14 +29,28 @@ import CandidateProfilePage from "./pages/CandidateProfilePage";
 import JobDetailsPage from "./pages/JobDetailsPage";
 // eslint-disable-next-line no-unused-vars -- About is referenced in JSX.
 import About from "./pages/About";
+// eslint-disable-next-line no-unused-vars -- PrivacyPolicy is referenced in JSX.
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+// eslint-disable-next-line no-unused-vars -- TermsOfService is referenced in JSX.
+import TermsOfService from "./pages/TermsOfService";
 // eslint-disable-next-line no-unused-vars -- StaffDashboardPage is referenced in JSX.
 import StaffDashboardPage from "./pages/StaffDashboardPage";
 // eslint-disable-next-line no-unused-vars -- AdminDashboardPage is rendered as a route element.
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 
-export default function App() {
+// eslint-disable-next-line no-unused-vars -- AppRoutes is rendered in JSX.
+function AppRoutes() {
+  const { pathname } = useLocation();
+  const routePath = pathname.replace(/\/+$/, "") || "/";
+  const isDashboardRoute = [
+    "/my-applications",
+    "/candidate/profile",
+    "/dashboard",
+    "/admin"
+  ].includes(routePath);
+
   return (
-    <BrowserRouter>
+    <div className="app-shell">
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/jobs" element={<JobsPage />} />
@@ -56,6 +72,8 @@ export default function App() {
           )}
         />
         <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
         <Route
           path="/dashboard"
           element={(
@@ -79,8 +97,16 @@ export default function App() {
         <Route path="/verify-otp" element={<OtpVerification />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
-
       </Routes>
+      {!isDashboardRoute && <Footer />}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }
