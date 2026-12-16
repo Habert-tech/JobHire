@@ -1,5 +1,7 @@
 // eslint-disable-next-line no-unused-vars -- Link is referenced in JSX.
 import { Link } from 'react-router-dom';
+// eslint-disable-next-line no-unused-vars -- BrandWordmark is rendered in JSX.
+import BrandWordmark from '../components/layout/BrandWordmark';
 import './AuthLayout.css';
 
 export default function AuthLayout({ title, description, children }) {
@@ -7,9 +9,9 @@ export default function AuthLayout({ title, description, children }) {
     <main className="auth-page">
       <div className="auth-split">
         <aside className="auth-visual">
-          <Link className="auth-brand" to="/">
+          <Link className="auth-brand" to="/" aria-label="JobHire home">
             <img className="auth-brand-icon" src="/jh-icon.png" alt="JobHire logo" />
-            JobHire
+            <BrandWordmark />
           </Link>
 
           <div className="auth-promo-copy">

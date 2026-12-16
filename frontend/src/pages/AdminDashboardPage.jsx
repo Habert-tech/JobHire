@@ -16,6 +16,8 @@ import {
   verifyAdminOrganization
 } from '../api/adminApi';
 import { useAuth } from '../auth/useAuth';
+// eslint-disable-next-line no-unused-vars -- BrandWordmark is rendered in JSX.
+import BrandWordmark from '../components/layout/BrandWordmark';
 import './AdminDashboardPage.css';
 
 const TABS = [
@@ -247,7 +249,7 @@ export default function AdminDashboardPage() {
       <aside className="admin-sidebar">
         <Link className="admin-brand" to="/">
           <img className="admin-brand-icon" src="/jh-icon.png" alt="JobHire logo" />
-          JobHire
+          <BrandWordmark />
         </Link>
         <p className="admin-sidebar-label">Administration</p>
         <nav className="admin-nav" aria-label="Admin dashboard views">

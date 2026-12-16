@@ -9,6 +9,8 @@ import {
 import { deleteJob } from '../api/jobApi';
 import { useAuth } from '../auth/useAuth';
 import { normalizeRole } from '../auth/roles';
+// eslint-disable-next-line no-unused-vars -- BrandWordmark is rendered in JSX.
+import BrandWordmark from '../components/layout/BrandWordmark';
 // eslint-disable-next-line no-unused-vars -- ApplicantReviewDrawer is rendered in JSX.
 import ApplicantReviewDrawer from '../components/employer/ApplicantReviewDrawer';
 // eslint-disable-next-line no-unused-vars -- OrganizationProfilePanel is rendered in JSX.
@@ -243,7 +245,7 @@ export default function StaffDashboardPage() {
       <aside className="staff-sidebar" aria-label="Dashboard navigation">
         <Link className="staff-brand" to="/">
           <img className="staff-brand-mark" src="/jh-icon.png" alt="JobHire logo" />
-          <span>JobHire</span>
+          <BrandWordmark />
         </Link>
 
         <p className="staff-sidebar-label">Workspace</p>

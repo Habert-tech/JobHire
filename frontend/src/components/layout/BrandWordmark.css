@@ -28,3 +28,14 @@
 .navbar-brand:hover .brand-wordmark {
   color: var(--accent);
 }
+
+@media (prefers-color-scheme: dark) {
+  .site-navbar .navbar-brand .brand-wordmark,
+  .site-navbar .navbar-brand:hover .brand-wordmark {
+    color: #ffffff;
+  }
+
+  .brand-wordmark-dot {
+    background: #34d399;
+  }
+}

@@ -11,7 +11,7 @@
   --footer-green: #34d399;
   --footer-muted: #c4bdcb;
   --footer-purple: #c084fc;
-  --footer-text: #f5f3f7;
+  --footer-text: #ffffff;
 
   width: 100%;
   margin-top: auto;
@@ -54,8 +54,9 @@
   box-shadow: 0 0 0 2px var(--footer-bg), 0 0 10px rgba(192, 132, 252, 0.7);
 }
 
-.footer-brand:hover .brand-wordmark {
-  color: var(--footer-purple);
+.site-footer .footer-brand .brand-wordmark,
+.site-footer .footer-brand:hover .brand-wordmark {
+  color: #ffffff;
 }
 
 .footer-column {
