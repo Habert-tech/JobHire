@@ -69,7 +69,7 @@ export default function Register() {
             name="name"
             type="text"
             autoComplete="name"
-            placeholder="Hubert Ochaya"
+            placeholder="Enter your full name"
             value={formData.name}
             onChange={handleChange}
             aria-invalid={Boolean(fieldErrors.name)}
