@@ -40,7 +40,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 For OAuth, configure the relevant provider values: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, and optionally `FACEBOOK_CALLBACK_URL`; or `TIKTOK_CLIENT_KEY` and `TIKTOK_CLIENT_SECRET`. These are optional unless that sign-in provider is enabled.
 
-For email delivery, set all of `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `FROM_EMAIL`. AI chat requires `AI_LLM_API_KEY` or `OPENROUTER_API_KEY`; without a key, the API reports that AI is unavailable rather than returning a fabricated response.
+For email delivery, set `BREVO_API_KEY` and `FROM_EMAIL` to use Brevo's HTTP API (the sender address must be verified with Brevo). If `BREVO_API_KEY` is missing, delivery falls back to Gmail SMTP and requires both `EMAIL_USER` and `EMAIL_APP_PASSWORD`. A Brevo request failure is reported rather than silently switching providers. AI chat requires `AI_LLM_API_KEY` or `OPENROUTER_API_KEY`; without a key, the API reports that AI is unavailable rather than returning a fabricated response.
 
 Embedding configuration is optional. The default is the local Xenova model (`AI_EMBEDDING_PROVIDER=local`, `AI_LOCAL_EMBEDDING_MODEL=Xenova/all-MiniLM-L6-v2`, 384 dimensions). For a remote OpenAI-compatible embedding service, set `AI_EMBEDDING_PROVIDER=openai-compatible`, `AI_EMBEDDING_API_KEY` (or `OPENAI_API_KEY`), `AI_EMBEDDING_BASE_URL`, `AI_EMBEDDING_MODEL`, and the matching `AI_VECTOR_DIMENSIONS`. `AI_VECTOR_INDEX_NAME` selects the Atlas index name. `AI_LLM_PROVIDER`, `AI_LLM_BASE_URL`, `AI_LLM_MODEL`, and `AI_REQUEST_TIMEOUT_MS` configure the LLM provider.
 
