@@ -4,8 +4,15 @@ const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const Staff = require('../models/Staff');
 const { getFacebookCallbackUrl } = require('../utils/oauthUrls');
 
-const backendUrl = (process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 5000}`)
-    .replace(/\/+$/, '');
+const backendUrl = (
+    process.env.BACKEND_URL
+    || process.env.RENDER_EXTERNAL_URL
+    || `http://localhost:${process.env.PORT || 5000}`
+).replace(/\/+$/, '');
+
+const googleCallbackUrl = process.env.GOOGLE_CALLBACK_URL?.trim()
+    || `${backendUrl}/api/auth/google/callback`;
+
 const facebookAppSecret = process.env.FACEBOOK_APP_SECRET?.trim()
     || process.env.FACEBOOK_CLIENT_SECRET?.trim();
 
@@ -77,7 +84,7 @@ if (process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.tr
     passport.use(new GoogleStrategy({
         clientID: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: `${backendUrl}/api/auth/google/callback`
+        callbackURL: googleCallbackUrl
     }, async (accessToken, refreshToken, profile, done) => {
         try {
             const staff = await findOrCreateStaff(profile.id, 'googleId', profile);
